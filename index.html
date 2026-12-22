@@ -41,13 +41,17 @@ body{font-family:"IBM Plex Sans KR",-apple-system,sans-serif}
 [data-t=light] body{font-family:"Jua",sans-serif;font-size:14px}
 [data-t=light] .bg{background:radial-gradient(#f7a8c655 3px,transparent 4px) 0 0/34px 34px,radial-gradient(#b9a8ff45 3px,transparent 4px) 17px 17px/34px 34px,linear-gradient(170deg,#ffe6f0,#f0ecff 55%,#e6f7ff)}
 [data-t=light] .card{border-radius:28px;border-width:2px;box-shadow:0 6px 0 #f3bfd455}
+.wx{display:flex;gap:14px;align-items:center}#wi{font-size:46px;animation:fl 3s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-6px)}}
+#sum{font-size:14px;line-height:2}#sum p{margin:2px 0}.hg{color:#ffc233;font-weight:700}.hc{color:#32b8cc;font-weight:700}[data-t=light] .hg{color:#d9700f}#sum .up,#sum .dn{font-weight:700}
 </style></head><body><div class="bg"></div>
 <main>
 <div class="row"><div><h1>Bitcoin Daily</h1><small id="today"></small></div><button id="th">테마</button></div>
 <section id="s0">
 <div class="card"><div class="row"><h2>BTC · 업비트</h2><small id="st">연결 중</small></div><div class="price" id="krw">—</div><div class="row"><span id="krwc"></span><span><span id="usd">—</span> <span id="usdc"></span></span></div>
 <div class="bar"><i id="pos"></i></div><div class="row"><small id="lo">저가</small><small>24시간 위치</small><small id="hi">고가</small></div></div>
-<div class="card"><h2>30초 브리핑</h2><div class="row"><button onclick="speak()">▶ 소리로 듣기</button><button onclick="speechSynthesis.cancel()">정지</button><button onclick="share()">요약 공유</button></div><small id="sh"></small></div>
+<div class="card wx"><div id="wi">⏳</div><div><h2>오늘의 시장 날씨</h2><div class="big" id="wt">관측 중…</div><small id="ws"></small></div></div>
+<div class="card"><h2>오늘 하루 요약</h2><div id="sum">데이터를 모으는 중…</div><div class="row"><small id="sh"></small><button onclick="share()">요약 공유</button></div></div>
+<div class="card"><h2>🕰 비트코인 타임머신</h2><div class="chips" id="tmd"></div><div id="tmr" style="margin-top:8px">기간을 눌러보세요.</div><small>그때 100만 원어치를 샀다면? (달러 가격 기준 · 환율·수수료 제외 · 과거 결과일 뿐이에요)</small></div>
 <div class="card"><h2>오늘의 일정 (한국시간)</h2><div id="td"></div><div id="up3"></div></div>
 <div class="ttl">주요 뉴스 TOP 3</div><div id="news"><div class="card"><small>불러오는 중…</small></div></div>
 <div class="ttl">비트코인 악재 뉴스</div><div id="bad"><div class="card"><small>불러오는 중…</small></div></div>
@@ -118,11 +122,16 @@ cv.onpointerdown=e=>{if(!tool||!D.length)return;cv.setPointerCapture(e.pointerId
 cv.onpointermove=e=>{if(!draft)return;const p=pt(e);if(draft.k==1)draft.p[1]=p;else if(draft.k==2)draft.p=[p];else draft.p.push(p);draw()};
 cv.onpointerup=cv.onpointercancel=()=>{if(draft){list().push(draft);draft=null;keep();draw()}};
 
-const brief=()=>`비트코인 브리핑. 원화 가격 ${px?n(px)+'원':'확인 중'}. 24시간 ${chg>=0?'상승':'하락'} ${Math.abs(chg).toFixed(1)}퍼센트. 흐름은 ${$('mood').textContent}. ${E[0]?'다음 일정은 '+kd(E[0][0])+', '+E[0][1]+'.':''}`;
-function speak(){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(brief());u.lang='ko-KR';speechSynthesis.speak(u)}
-function share(){const t=brief();(navigator.share?navigator.share({text:t}):navigator.clipboard.writeText(t).then(()=>$('sh').textContent='복사했어요')).catch(()=>{})}
+let HD=[];
+function summary(){if(!M||!usd)return;const s=(c,t)=>`<span class="${c}">${t}</span>`,u=chg>=0?'up':'dn';
+const score=[5,20,50,100].filter(p=>usd>M['m'+p]).length+(chg>=0)+(M.rsi>=50);
+const w=score>=5?['☀️','맑음','상승 신호가 많아요']:score>=3?['⛅','구름 조금','신호가 엇갈려요']:score>=1?['🌧','비','하락 신호가 더 많아요']:['⛈','폭풍','하락 신호가 가득해요'];
+$('wi').textContent=w[0];$('wt').textContent=w[1];$('ws').textContent=w[2]+' · 상승 신호 '+score+'/6 (예보가 아닌 현재 상태)';
+$('sum').innerHTML=`<p>💰 비트코인은 ${s('hg',px?'₩'+n(px):'$'+n(usd))}, 24시간 동안 ${s(u,Math.abs(chg).toFixed(1)+'% '+(chg>=0?'상승':'하락'))}했어요.</p><p>📈 20일선 ${usd>M.m20?s('up','위'):s('dn','아래')}, 100일선 ${usd>M.m100?s('up','위'):s('dn','아래')}에 있어요.</p>${FG!=null?`<p>🧭 공포·탐욕 지수는 ${s(FG<=40?'dn':FG>=60?'up':'hg',FG)}점이에요.</p>`:''}${E[0]?`<p>⏰ ${s('hc',kd(E[0][0]))} ${s('hg',E[0][1])} 발표를 확인하세요.</p>`:''}`}
+function share(){const t=$('sum').innerText;(navigator.share?navigator.share({text:t}):navigator.clipboard.writeText(t).then(()=>$('sh').textContent='복사했어요')).catch(()=>{})}
+const TM_B=[[7,'1주 전'],[30,'1달 전'],[90,'3달 전'],[299,'약 10달 전']].map(([d,l],i)=>btn('tmd',l,()=>{TM_B.forEach((b,j)=>b.className=i==j?'on':'');if(HD.length<=d||!usd)return $('tmr').textContent='데이터를 불러오는 중이에요.';const v=1e6*usd/HD[HD.length-1-d].c,p=(v/1e6-1)*100;$('tmr').innerHTML=`지금 <span class="big ${p>=0?'up':'dn'}">₩${n(v)}</span> <span class="${p>=0?'up':'dn'}">(${p>=0?'+':''}${p.toFixed(1)}%)</span>`}));
 let M=null,FG=null,chg=0;
-function debate(){if(!M||!usd)return;const up=[],dn=[],mid=[];
+function debate(){if(!M||!usd)return;summary();const up=[],dn=[],mid=[];
 [5,20,50,100].forEach(p=>(usd>M['m'+p]?up:dn).push(p+'일선 '+(usd>M['m'+p]?'위':'아래')));
 (chg>=0?up:dn).push('24시간 '+(chg>=0?'+':'')+chg.toFixed(1)+'%');
 if(M.rsi<30)up.push('RSI '+M.rsi.toFixed(0)+' 침체권(반등 여지)');else if(M.rsi>70)dn.push('RSI '+M.rsi.toFixed(0)+' 과열권');else mid.push('RSI '+M.rsi.toFixed(0)+' 중립권');
@@ -132,7 +141,7 @@ $('deb').innerHTML=[['g','up','긍정적 관점 (상승 근거)',up,'지표는 �
 $('mac').innerHTML=[['미국 기준금리','4.00~4.25%','12/9 인상','https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm'],['11월 CPI','3.7%','근원 2.9% (전년비)','https://www.bls.gov/news.release/cpi.nr0.htm'],['10월 PCE','3.8%','근원 3.3% (전년비)','https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026'],['미 국채 10년','4.98%','12/18 종가','https://fred.stlouisfed.org/series/DGS10'],['미 국채 2년','4.82%','12/18 종가','https://fred.stlouisfed.org/series/DGS2']].map((m,i)=>`<a class="card news" href="${m[3]}" target="_blank"><small>${m[0]}</small><b style="font-size:20px">${m[1]}</b><small class="${i==0||i==3?'dn':''}">${m[2]}</small></a>`).join('');
 const TM=[['PCE (개인소비지출 물가)','가계가 실제 쓴 재화·서비스 가격을 반영하며 연준이 중시해요.'],['CPI (소비자물가)','장바구니 물가의 변화를 보여줘요.'],['이동평균선','일정 기간 종가의 평균을 이은 선이에요.'],['RSI','최근 상승과 하락의 힘을 0~100으로 나타내요.'],['김치 프리미엄','국내와 해외 가격의 차이예요.'],['반감기','채굴 보상이 절반으로 줄어드는 시점이에요.'],['FOMC','미국의 기준금리를 정하는 회의예요.']],tm=TM[Math.floor((Date.now()+324e5)/864e5+3)%7];$('term').textContent=tm[0];$('def').textContent=tm[1];
 const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
-async function diagnose(){try{const d=await candles(86400),c=d.map(k=>k.c),z=c[c.length-1],m20=avg(c.slice(-20)),m50=avg(c.slice(-50));
+async function diagnose(){try{const d=HD=await candles(86400),c=d.map(k=>k.c),z=c[c.length-1],m20=avg(c.slice(-20)),m50=avg(c.slice(-50));
 let g=0,l=0;c.slice(-15).forEach((v,i,a)=>{if(i){const x=v-a[i-1];x>0?g+=x:l-=x}});const rsi=g+l?100*g/(g+l):50,m5=avg(c.slice(-5)),m100=avg(c.slice(-100)),vol=avg(d.slice(-8,-1).map(k=>(k.h-k.l)/k.c*100));
 M={m5,m20,m50,m100,rsi,vol};debate();$('mood').textContent=z>m20&&m20>m50?'상승 흐름':z<m20&&m20<m50?'하락 흐름':'방향 탐색 중';
 $('why').innerHTML=[['20일 평균 대비',((z/m20-1)*100).toFixed(1)+'%'],['5일 평균 대비',((z/m5-1)*100).toFixed(1)+'%'],['100일 평균 대비',((z/m100-1)*100).toFixed(1)+'%'],['50일 평균 대비',((z/m50-1)*100).toFixed(1)+'%'],['RSI 14 (단순)',rsi.toFixed(0)+(rsi>70?' · 과열':rsi<30?' · 침체':' · 중립')],['7일 평균 일변동폭',vol.toFixed(1)+'%']].map(r=>`<div class="row"><small>${r[0]}</small><span>${r[1]}</span></div>`).join('')}catch{$('mood').textContent='연결 실패'}
