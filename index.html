@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="BTC Daily">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
 <style>
-:root{--bg:#0d0f14;--card:#ffffff0a;--line:#ffffff12;--tx:#e8eaf0;--m:#8f94a3;--a:#a8b8ff;--a2:#d7b9f5;--up:#6ecfa8;--dn:#ef8b8f;--o1:#4a5cc433;--o2:#8a5fb02b}
+:root{--bg:#050506;--card:#121216e6;--line:#ffffff17;--tx:#e8eaf0;--m:#8f94a3;--a:#6aa8ff;--a2:#c7a6ff;--up:#3ecf9a;--dn:#ff6f70;--o1:#2f4ea82b;--o2:#8a5a1622}
 [data-t=sand]{--bg:#14110d;--a:#e6c99a;--a2:#f1e3c6;--o1:#a0793a33;--o2:#6d5a3a2b}
 [data-t=light]{--bg:#f6f7fb;--card:#ffffffcc;--line:#00000010;--tx:#1d2029;--m:#737887;--a:#4a63d8;--a2:#8f5cc2;--up:#168a62;--dn:#cc4b55;--o1:#8ea2ff40;--o2:#d7a6ff33}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -26,7 +26,9 @@ canvas{display:block;width:100%;height:320px;margin:10px 0}
 input{width:100%;font-size:16px;color:var(--tx);background:none;border:1px solid var(--line);border-radius:99px;padding:6px 14px}
 section{display:none}section.on2{display:block;animation:in .3s}@keyframes in{from{opacity:0;transform:translateY(6px)}}
 nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:4px;padding:5px;border-radius:99px;background:color-mix(in srgb,var(--bg) 80%,transparent);border:1px solid var(--line);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
-nav button{border-color:transparent;padding:7px 17px}
+nav button{border-color:transparent;padding:7px 13px}#tv{height:68vh;min-height:430px;border-radius:14px;overflow:hidden}
+.g{border-color:#3ecf9a55}.r{border-color:#ff6f7055}.tag{font-size:11px;border-radius:8px;padding:2px 8px;border:1px solid var(--line)}.t1{color:#e9a81c;border-color:#e9a81c66;background:#e9a81c14}.t2{color:#32b8cc;border-color:#32b8cc66;background:#32b8cc14}
+.big{font-size:17px;font-weight:700}.ttl{font-size:14px;font-weight:700;margin:18px 2px 2px}.news{display:block;color:var(--tx)!important}.news b{display:block;font-size:14px;margin-top:3px}
 </style></head><body><div class="bg"></div>
 <main>
 <div class="row"><div><h1>Bitcoin Daily</h1><small id="today"></small></div><button id="th">테마</button></div>
@@ -34,19 +36,27 @@ nav button{border-color:transparent;padding:7px 17px}
 <div class="card"><div class="row"><h2>BTC · 업비트</h2><small id="st">연결 중</small></div><div class="price" id="krw">—</div><div class="row"><span id="krwc"></span><span><span id="usd">—</span> <span id="usdc"></span></span></div>
 <div class="bar"><i id="pos"></i></div><div class="row"><small id="lo">저가</small><small>24시간 위치</small><small id="hi">고가</small></div></div>
 <div class="card"><h2>오늘의 일정 (한국시간)</h2><div id="td"></div><div id="up3"></div></div>
-<div class="card"><h2>주요 뉴스</h2><div id="news"><small>불러오는 중…</small></div></div>
+<div class="ttl">주요 뉴스 TOP 3</div><div id="news"><div class="card"><small>불러오는 중…</small></div></div>
+<div class="ttl">비트코인 악재 뉴스</div><div id="bad"><div class="card"><small>불러오는 중…</small></div></div>
+<div class="ttl">비트코인 보안 뉴스</div><div id="sec"><div class="card"><small>불러오는 중…</small></div></div>
+<small>키워드로 자동 검색한 결과예요. 원문을 눌러 사실을 확인하세요.</small>
+<div class="ttl">거시경제 스냅샷</div><div class="grid" id="mac"></div><small>2026.12.22 확인값 · 실시간 아님 · 새 발표 후에는 원문 확인</small>
 <div class="card"><h2>AI 없이 계산한 시장 진단</h2><div class="v" id="mood">분석 중…</div><div id="why"></div><small>일봉 지표 요약이며 매매 신호가 아니에요.</small></div>
+<div class="ttl">오늘의 시장 토론 <small>실시간 지표 자동 정리 · AI 아님</small></div><div id="deb"></div>
+<div class="card"><h2 style="color:var(--a)">오늘의 용어</h2><div class="big" id="term"></div><span id="def"></span></div>
 <div class="grid">
 <div class="card"><h2>김치 프리미엄</h2><div class="v" id="kp">—</div><small id="fx">환율 확인 중</small></div>
 <div class="card"><h2>공포·탐욕</h2><div class="v" id="fg">—</div><small id="fgt">alternative.me</small></div>
 <div class="card"><h2>네트워크 수수료</h2><div class="v" id="fee">—</div><small>sat/vB · mempool.space</small></div>
 <div class="card"><h2>다음 반감기</h2><div class="v" id="half">—</div><small id="halfb">블록 확인 중</small></div></div>
 </section>
-<section id="s1"><div class="card"><div class="chips" id="rng"></div><canvas id="cv"></canvas><div class="chips" id="tools"></div><small id="chn"></small></div>
+<section id="s1"><div class="card"><div class="chips" id="rng"></div><canvas id="cv"></canvas><div class="chips" id="tools" style="flex-wrap:wrap"></div><small id="chn"></small></div>
 <div class="card"><h2>시간대별 흐름 (20개 평균 대비)</h2><div id="mtf"></div></div></section>
 <section id="s2"><div id="cal"></div><small>한국시간 · 2026.12.22 확인한 공식 일정 · 자동 갱신 안 됨</small></section>
 <section id="s3"><div class="card"><h2>가격 알림 (앱이 켜져 있을 때)</h2><input id="al" type="number" inputmode="numeric" placeholder="목표 가격(원)"><div class="row"><small id="am"></small><button onclick="setAl()">설정</button></div></div>
 <div class="card"><h2>뉴스·자료</h2><div class="row"><a href="https://www.coindesk.com" target="_blank">CoinDesk</a><a href="https://www.theblock.co" target="_blank">The Block</a><a href="https://kr.cointelegraph.com" target="_blank">코인텔레그래프</a><a href="https://farside.co.uk/btc/" target="_blank">ETF 흐름</a></div></div></section>
+<section id="s4"><div class="chips" id="sym" style="margin-top:12px"></div><div class="card" style="padding:6px"><div id="tv"></div></div>
+<small>차트 위 종목 이름을 누르면 다른 종목을 검색할 수 있어요. 차트: TradingView · 일부 시세는 지연될 수 있어요. 나스닥은 선물이 아닌 나스닥100 CFD예요.</small></section>
 </main><nav></nav>
 <script>
 const $=id=>document.getElementById(id),n=(v,d=0)=>(+v).toLocaleString('en-US',{maximumFractionDigits:d});
@@ -60,18 +70,25 @@ $('today').textContent=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',mo
 const TH=['night','sand','light'];let th=ls('theme')||0;const theme=()=>document.documentElement.dataset.t=TH[th];theme();$('th').onclick=()=>{th=(th+1)%3;ls('theme',th);theme();draw()};
 function btn(box,t,f){const b=document.createElement('button');b.textContent=t;b.onclick=f;$(box).append(b);return b}
 const nav=document.querySelector('nav'),tabs=[];
-['홈','차트','일정','더보기'].forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>tab(i);nav.append(b);tabs.push(b)});
-function tab(i){tabs.forEach((b,j)=>{b.className=i==j?'on':'';$('s'+j).className=i==j?'on2':''});if(i==1)setTimeout(draw,30);scrollTo(0,0)}
+['홈','차트','일정','더보기','종목'].forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>tab(i);nav.append(b);tabs.push(b)});
+function tab(i){tabs.forEach((b,j)=>{b.className=i==j?'on':'';$('s'+j).className=i==j?'on2':''});if(i==1)setTimeout(draw,30);if(i==4&&!symOn)show(0);scrollTo(0,0)}
 
+const SY=[['나스닥100','FOREXCOM:NSXUSD'],['MSTR','NASDAQ:MSTR'],['엔비디아','NASDAQ:NVDA'],['SK하이닉스 ADR','NASDAQ:SKHY'],['비트코인','BINANCE:BTCUSDT'],['이더리움','BINANCE:ETHUSDT'],['금','OANDA:XAUUSD']];
+var symOn=false;
+function show(i){symOn=true;[...$('sym').children].forEach((b,j)=>b.className=i==j?'on':'');const box=$('tv');box.innerHTML='<div class="tradingview-widget-container__widget" style="height:100%"></div>';const s=document.createElement('script');s.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';s.async=true;
+s.textContent=JSON.stringify({symbol:SY[i][1],autosize:true,interval:'D',timezone:'Asia/Seoul',theme:th==2?'light':'dark',style:'1',locale:'kr',allow_symbol_change:true,hide_side_toolbar:false,studies:[5,50,100].map(n=>({id:'MASimple@tv-basicstudies',inputs:{length:n}}))});box.className='tradingview-widget-container';box.append(s)}
+SY.forEach((s,i)=>btn('sym',s[0],()=>show(i)));
 const R=[['1분',60],['15분',900],['1시간',3600],['6시간',21600],['1일',86400]],TL=['이동','추세선','수평선','펜'];
-let cur=2,D=[],tool=0,draft=null,V={},ma=true,sr=true;
+let cur=2,D=[],tool=0,draft=null,V={},ma={5:1,20:1,50:1,100:1},sr=true;
 const cv=$('cv'),X=cv.getContext('2d'),DR=ls('draw')||{},list=()=>DR[R[cur][1]]||(DR[R[cur][1]]=[]),keep=()=>ls('draw',DR);
 const rb=R.map((r,i)=>btn('rng',r[0],()=>chart(i))),tb=TL.map((t,i)=>btn('tools',t,()=>pick(i)));
-const mb=btn('tools','평균선',()=>{ma=!ma;mb.className=ma?'on':'';draw()}),sb=btn('tools','지지·저항',()=>{sr=!sr;sb.className=sr?'on':'';draw()});mb.className=sb.className='on';
+const MC={5:'#ffc233',20:'#c7a6ff',50:'#6aa8ff',100:'#3ecf9a'};
+[5,20,50,100].forEach(p=>{const b=btn('tools',p+'선',()=>{ma[p]=!ma[p];b.className=ma[p]?'on':'';draw()});b.className='on';b.style.color=MC[p]});
+const sb=btn('tools','지지·저항',()=>{sr=!sr;sb.className=sr?'on':'';draw()});sb.className='on';
 btn('tools','취소',()=>{list().pop();keep();draw()});btn('tools','삭제',()=>{DR[R[cur][1]]=[];keep();draw()});
 function pick(i){tool=i;cv.style.touchAction=i?'none':'auto';tb.forEach((b,j)=>b.className=i==j?'on':'')}pick(0);
 async function chart(i){cur=i;D=[];draw();rb.forEach((b,j)=>b.className=i==j?'on':'');$('chn').textContent='불러오는 중…';
-try{const d=await candles(R[i][1]);if(i!=cur)return;D=d.slice(-80);$('chn').textContent='BTC/USD · Coinbase · 평균선 20 · 점선은 보이는 구간의 고점·저점';draw()}catch{if(i==cur)$('chn').textContent='차트 연결 실패'}}
+try{const d=await candles(R[i][1]);if(i!=cur)return;D=d;$('chn').textContent='BTC/USD · Coinbase · 이평선 5·20·50·100 · 점선은 보이는 구간의 고점·저점';draw()}catch{if(i==cur)$('chn').textContent='차트 연결 실패'}}
 function draw(){const r=cv.getBoundingClientRect(),q=window.devicePixelRatio||1;if(!r.width)return;cv.width=r.width*q;cv.height=r.height*q;X.setTransform(q,0,0,q,0,0);if(!D.length)return;
 const css=k=>getComputedStyle(document.documentElement).getPropertyValue(k),S=D.slice(-60),W=r.width-46,H=r.height,g=R[cur][1];
 let lo=Math.min(...S.map(d=>d.l)),hi=Math.max(...S.map(d=>d.h));const top=hi,bot=lo,pad=(hi-lo)*.1||1;lo-=pad;hi+=pad;
@@ -79,7 +96,7 @@ const bw=W/S.length,t0=S[0].t,x=t=>((t-t0)/g+.5)*bw,y=p=>(hi-p)/(hi-lo)*H,line=(
 X.font='10px sans-serif';X.lineWidth=1;for(let k=1;k<5;k++){const p=lo+(hi-lo)*k/5;X.strokeStyle=css('--line');line(0,y(p),W,y(p));X.fillStyle=css('--m');X.fillText(n(p),W+4,y(p)+3)}
 S.forEach(d=>{const m=x(d.t);X.strokeStyle=X.fillStyle=css(d.c>=d.o?'--up':'--dn');line(m,y(d.h),m,y(d.l));X.fillRect(m-bw*.32,y(Math.max(d.o,d.c)),bw*.64,Math.max(1,Math.abs(y(d.o)-y(d.c))))});
 X.save();X.beginPath();X.rect(0,0,W,H);X.clip();
-if(ma){X.strokeStyle=css('--a2');X.beginPath();S.forEach((d,i)=>{const e=D.length-S.length+i;if(e<19)return;X.lineTo(x(d.t),y(D.slice(e-19,e+1).reduce((s,c)=>s+c.c,0)/20))});X.stroke()}
+for(const p in MC){if(!ma[p])continue;X.strokeStyle=MC[p];X.beginPath();S.forEach((d,i)=>{const e=D.length-S.length+i;if(e>=p-1)X.lineTo(x(d.t),y(D.slice(e-p+1,e+1).reduce((s,c)=>s+c.c,0)/p))});X.stroke()}
 if(sr){X.setLineDash([3,4]);X.strokeStyle=css('--m');[top,bot].forEach(p=>line(0,y(p),W,y(p)));X.setLineDash([])}
 X.strokeStyle=css('--a');X.lineWidth=1.6;[...list(),draft].forEach(s=>{if(!s)return;if(s.k==2)return line(0,y(s.p[0][1]),W,y(s.p[0][1]));X.beginPath();s.p.forEach(p=>X.lineTo(x(p[0]),y(p[1])));X.stroke()});X.restore();
 const z=S[S.length-1].c;X.fillStyle=css('--a');X.fillText(n(z),W+4,y(z)+3)}
@@ -88,30 +105,43 @@ cv.onpointerdown=e=>{if(!tool||!D.length)return;cv.setPointerCapture(e.pointerId
 cv.onpointermove=e=>{if(!draft)return;const p=pt(e);if(draft.k==1)draft.p[1]=p;else if(draft.k==2)draft.p=[p];else draft.p.push(p);draw()};
 cv.onpointerup=cv.onpointercancel=()=>{if(draft){list().push(draft);draft=null;keep();draw()}};
 
+let M=null,FG=null,chg=0;
+function debate(){if(!M||!usd)return;const up=[],dn=[],mid=[];
+[5,20,50,100].forEach(p=>(usd>M['m'+p]?up:dn).push(p+'일선 '+(usd>M['m'+p]?'위':'아래')));
+(chg>=0?up:dn).push('24시간 '+(chg>=0?'+':'')+chg.toFixed(1)+'%');
+if(M.rsi<30)up.push('RSI '+M.rsi.toFixed(0)+' 침체권(반등 여지)');else if(M.rsi>70)dn.push('RSI '+M.rsi.toFixed(0)+' 과열권');else mid.push('RSI '+M.rsi.toFixed(0)+' 중립권');
+if(FG!=null)(FG<=25?up:FG>=75?dn:mid).push('공포·탐욕 '+FG+(FG<=25?' (과도한 공포)':FG>=75?' (과도한 탐욕)':''));
+mid.push('최근 일변동폭 '+M.vol.toFixed(1)+'%');if(E[0])mid.push(E[0][1]+' 대기');
+$('deb').innerHTML=[['g','up','긍정적 관점 (상승 근거)',up,'지표는 과거 가격 기반이라 흐름이 바뀔 수 있음.'],['r','dn','부정적 관점 (하락 위험)',dn,'이미 가격에 반영된 악재라면 되돌림 가능.'],['','','중립적 관점 (판단 유보)',mid,'발표 전에는 방향을 단정하기 어려움.']].map(v=>`<div class="card ${v[0]}"><div class="big ${v[1]}">● ${v[2]}</div><div>${v[3].join(' · ')||'지금은 뚜렷한 근거가 없어요'}</div><small>한계: ${v[4]}</small></div>`).join('')}
+$('mac').innerHTML=[['미국 기준금리','4.00~4.25%','12/9 인상','https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm'],['11월 CPI','3.7%','근원 2.9% (전년비)','https://www.bls.gov/news.release/cpi.nr0.htm'],['10월 PCE','3.8%','근원 3.3% (전년비)','https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026'],['미 국채 10년','4.98%','12/18 종가','https://fred.stlouisfed.org/series/DGS10'],['미 국채 2년','4.82%','12/18 종가','https://fred.stlouisfed.org/series/DGS2']].map((m,i)=>`<a class="card news" href="${m[3]}" target="_blank"><small>${m[0]}</small><b style="font-size:20px">${m[1]}</b><small class="${i==0||i==3?'dn':''}">${m[2]}</small></a>`).join('');
+const TM=[['PCE (개인소비지출 물가)','가계가 실제 쓴 재화·서비스 가격을 반영하며 연준이 중시해요.'],['CPI (소비자물가)','장바구니 물가의 변화를 보여줘요.'],['이동평균선','일정 기간 종가의 평균을 이은 선이에요.'],['RSI','최근 상승과 하락의 힘을 0~100으로 나타내요.'],['김치 프리미엄','국내와 해외 가격의 차이예요.'],['반감기','채굴 보상이 절반으로 줄어드는 시점이에요.'],['FOMC','미국의 기준금리를 정하는 회의예요.']],tm=TM[Math.floor((Date.now()+324e5)/864e5+3)%7];$('term').textContent=tm[0];$('def').textContent=tm[1];
 const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
 async function diagnose(){try{const d=await candles(86400),c=d.map(k=>k.c),z=c[c.length-1],m20=avg(c.slice(-20)),m50=avg(c.slice(-50));
-let g=0,l=0;c.slice(-15).forEach((v,i,a)=>{if(i){const x=v-a[i-1];x>0?g+=x:l-=x}});const rsi=g+l?100*g/(g+l):50,vol=avg(d.slice(-8,-1).map(k=>(k.h-k.l)/k.c*100));
-$('mood').textContent=z>m20&&m20>m50?'상승 흐름':z<m20&&m20<m50?'하락 흐름':'방향 탐색 중';
-$('why').innerHTML=[['20일 평균 대비',((z/m20-1)*100).toFixed(1)+'%'],['50일 평균 대비',((z/m50-1)*100).toFixed(1)+'%'],['RSI 14 (단순)',rsi.toFixed(0)+(rsi>70?' · 과열':rsi<30?' · 침체':' · 중립')],['7일 평균 일변동폭',vol.toFixed(1)+'%']].map(r=>`<div class="row"><small>${r[0]}</small><span>${r[1]}</span></div>`).join('')}catch{$('mood').textContent='연결 실패'}
+let g=0,l=0;c.slice(-15).forEach((v,i,a)=>{if(i){const x=v-a[i-1];x>0?g+=x:l-=x}});const rsi=g+l?100*g/(g+l):50,m5=avg(c.slice(-5)),m100=avg(c.slice(-100)),vol=avg(d.slice(-8,-1).map(k=>(k.h-k.l)/k.c*100));
+M={m5,m20,m50,m100,rsi,vol};debate();$('mood').textContent=z>m20&&m20>m50?'상승 흐름':z<m20&&m20<m50?'하락 흐름':'방향 탐색 중';
+$('why').innerHTML=[['20일 평균 대비',((z/m20-1)*100).toFixed(1)+'%'],['5일 평균 대비',((z/m5-1)*100).toFixed(1)+'%'],['100일 평균 대비',((z/m100-1)*100).toFixed(1)+'%'],['50일 평균 대비',((z/m50-1)*100).toFixed(1)+'%'],['RSI 14 (단순)',rsi.toFixed(0)+(rsi>70?' · 과열':rsi<30?' · 침체':' · 중립')],['7일 평균 일변동폭',vol.toFixed(1)+'%']].map(r=>`<div class="row"><small>${r[0]}</small><span>${r[1]}</span></div>`).join('')}catch{$('mood').textContent='연결 실패'}
 const rows=await Promise.all([[2,'1시간'],[3,'6시간'],[4,'1일']].map(async([i,name])=>{try{const c=(await candles(R[i][1])).map(k=>k.c),u=c[c.length-1]>avg(c.slice(-20));return`<div class="row"><small>${name}</small><span class="${u?'up':'dn'}">${u?'평균 위':'평균 아래'}</span></div>`}catch{return`<div class="row"><small>${name}</small><span>연결 실패</span></div>`}}));$('mtf').innerHTML=rows.join('')}
 
 const F='https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm',B='https://www.bls.gov/schedule/2027/',E=[['2026-12-23T08:30','11월 PCE 물가 · 3분기 GDP','높음','https://www.bea.gov/news/schedule'],['2026-12-30T14:00','FOMC 의사록','보통','https://www.federalreserve.gov/newsevents/2026-december.htm'],['2027-01-08T08:30','12월 고용보고서','높음',B+'01_sched.htm'],['2027-01-13T08:30','12월 CPI','높음',B+'01_sched.htm'],['2027-01-27T14:00','FOMC 금리 결정 (잠정)','높음',F],['2027-01-28T08:30','12월 PCE 물가','높음','https://www.bea.gov/news/schedule'],['2027-02-05T08:30','1월 고용보고서','높음',B+'02_sched.htm'],['2027-02-11T08:30','1월 CPI','높음',B+'02_sched.htm']].map(e=>[new Date(e[0]+':00-05:00'),...e.slice(1)]).filter(e=>e[0]>Date.now()-36e5);
 const left=t=>{const m=Math.floor((t-Date.now())/6e4);return m<0?'발표됨':m<1440?Math.floor(m/60)+'시간 '+m%60+'분 남음':Math.floor(m/1440)+'일 '+Math.floor(m%1440/60)+'시간 남음'};
-function cal(){$('cal').innerHTML=E.map(e=>`<div class="card"><div class="row"><small>${left(e[0])}</small><small class="${e[2]=='높음'?'dn':''}">${e[2]}</small></div><div class="v">${kd(e[0])}</div><div class="row"><span>${e[1]}</span><a href="${e[3]}" target="_blank">출처</a></div></div>`).join('');
+const WHY={PCE:'연준이 중시하는 물가 지표. 금리 전망과 단기 변동성 확대 주의.',의사록:'금리 결정 배경과 추가 긴축 논의 강도 점검.',고용:'고용 강도에 따라 금리 전망이 바뀔 수 있어요.',CPI:'물가 재가속 여부를 가늠하는 핵심 지표.',결정:'발표와 기자회견 전후 급등락 주의.'};
+function cal(){$('cal').innerHTML=E.map(e=>{const night=+new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',hour:'numeric',hourCycle:'h23'}).format(e[0])>=12,k=Object.keys(WHY).find(k=>e[1].includes(k));return`<div class="card ${e[2]=='높음'?'r':''}"><div class="row"><span class="tag ${night?'t1':'t2'}">${kd(e[0])} KST</span><span class="tag ${e[2]=='높음'?'dn':''}">${e[2]}</span></div><div class="big">${e[1]}</div><small>${WHY[k]||''}</small><div class="row"><small>${left(e[0])} · ${e[1].includes('잠정')?'잠정':'확정'}</small><a href="${e[3]}" target="_blank">출처</a></div></div>`}).join('');
 const day=d=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(d),now=day(new Date()),row=e=>`<div class="row"><span>${e[1]}<br><small>${kd(e[0])}</small></span><small class="${e[2]=='높음'?'dn':''}">${left(e[0])}</small></div>`,T=E.filter(e=>day(e[0])==now);
 $('td').innerHTML=T.length?T.map(row).join(''):'<div class="v">오늘은 예정된 주요 발표가 없어요</div>';
 $('up3').innerHTML='<small>다가오는 일정</small>'+E.filter(e=>day(e[0])!=now).slice(0,3).map(row).join('')}
 
-async function news(){for(const [src,u] of [['코인텔레그래프','https://kr.cointelegraph.com/rss'],['CoinDesk (영문)','https://www.coindesk.com/arc/outboundfeeds/rss/']]){try{const j=await get('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u));if(!j.items?.length)throw 0;$('news').textContent='';
-j.items.slice(0,5).forEach(x=>{const a=document.createElement('a'),s=document.createElement('small');a.href=/^https?:/.test(x.link)?x.link:'#';a.target='_blank';a.style.cssText='display:block;padding:7px 0;color:var(--tx)';a.textContent=x.title;s.style.display='block';s.textContent=src+' · '+kd(new Date(x.pubDate.replace(' ','T')+'Z'));a.append(s);$('news').append(a)});return}catch{}}
-$('news').innerHTML='<a href="https://kr.cointelegraph.com" target="_blank">뉴스를 불러오지 못했어요. 눌러서 직접 보기</a>'}
+const G=q=>'https://news.google.com/rss/search?hl=ko&gl=KR&ceid=KR:ko&q='+encodeURIComponent(q+' when:3d');
+async function feed(box,urls){for(const u of urls){try{const j=await get('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u));if(!j.items?.length)throw 0;$(box).textContent='';
+j.items.slice(0,3).forEach((x,i)=>{const a=document.createElement('a'),s=document.createElement('small'),t=document.createElement('b');a.className='card news';a.href=/^https?:/.test(x.link)?x.link:'#';a.target='_blank';s.style.color=box=='bad'?'#ff6f70':box=='sec'?'#ffc233':['#ff6f70','#6aa8ff','#3ecf9a'][i];s.textContent=(x.author||j.feed?.title||'뉴스').slice(0,30)+' · '+kd(new Date(x.pubDate.replace(' ','T')+'Z'));t.textContent=x.title;a.append(s,t);$(box).append(a)});return}catch{}}
+$(box).innerHTML='<a class="card news" target="_blank" href="https://news.google.com/search?hl=ko&q=비트코인">뉴스를 불러오지 못했어요. 눌러서 직접 보기</a>'}
+function news(){feed('news',['https://kr.cointelegraph.com/rss',G('비트코인')]);feed('bad',[G('비트코인 (급락 OR 악재 OR 규제 OR 청산)')]);feed('sec',[G('비트코인 (해킹 OR 보안 OR 탈취 OR 피싱)')])}
 news();setInterval(news,900000);
 let px=0,usd=0,fx=0,al=ls('alert');
 function premium(){if(px&&usd&&fx)pc('kp',(px/(usd*fx)-1)*100)}
 function showAl(){$('am').textContent=al?'₩'+n(al.p)+(al.up?' 이상':' 이하')+' 대기 중':''}
 function setAl(){const p=+$('al').value;if(!px||!(p>0))return;al={p,up:p>px};ls('alert',al);showAl()}
 function krw(p,rate){px=p;$('krw').textContent='₩'+n(p);pc('krwc',rate*100);premium();if(al&&(al.up?p>=al.p:p<=al.p)){alert('🔔 ₩'+n(al.p)+' 도달');al=null;ls('alert',null);showAl()}}
-function us(p,open,hi,lo){usd=p;$('usd').textContent='$'+n(p);pc('usdc',(p/open-1)*100);$('hi').textContent='$'+n(hi);$('lo').textContent='$'+n(lo);$('pos').style.left=Math.max(0,Math.min(100,(p-lo)/(hi-lo||1)*100))+'%';premium()}
+function us(p,open,hi,lo){usd=p;chg=(p/open-1)*100;debate();$('usd').textContent='$'+n(p);pc('usdc',(p/open-1)*100);$('hi').textContent='$'+n(hi);$('lo').textContent='$'+n(lo);$('pos').style.left=Math.max(0,Math.min(100,(p-lo)/(hi-lo||1)*100))+'%';premium()}
 get('https://api.upbit.com/v1/ticker?markets=KRW-BTC').then(([u])=>krw(u.trade_price,u.signed_change_rate)).catch(()=>$('krw').textContent='연결 실패');
 get(CB+'stats').then(s=>us(+s.last,s.open,s.high,s.low)).catch(()=>$('usd').textContent='연결 실패');
 function sock(url,sub,on){const w=new WebSocket(url);w.onopen=()=>w.send(JSON.stringify(sub));w.onmessage=async e=>{try{on(JSON.parse(typeof e.data=='string'?e.data:await e.data.text()));}catch{}};w.onclose=()=>{$('st').textContent='재연결 중';setTimeout(()=>sock(url,sub,on),3000)}}
@@ -119,7 +149,7 @@ sock('wss://api.upbit.com/websocket/v1',[{ticket:'btcdaily'},{type:'ticker',code
 let last=0;sock('wss://ws-feed.exchange.coinbase.com',{type:'subscribe',product_ids:['BTC-USD'],channels:['ticker']},m=>{if(m.type!='ticker'||Date.now()-last<500)return;last=Date.now();const p=+m.price;us(p,m.open_24h,m.high_24h,m.low_24h);
 if(D.length){const g=R[cur][1],t=Math.floor(last/1000/g)*g,z=D[D.length-1];if(t>z.t)D.push({t,o:p,h:p,l:p,c:p});else{z.c=p;z.h=Math.max(z.h,p);z.l=Math.min(z.l,p)}draw()}});
 get('https://open.er-api.com/v6/latest/USD').then(j=>{fx=j.rates.KRW;$('fx').textContent='환율 '+n(fx)+'원 (하루 1회)';premium()}).catch(()=>$('fx').textContent='환율 연결 실패');
-get('https://api.alternative.me/fng/').then(j=>{$('fg').textContent=j.data[0].value;$('fgt').textContent=j.data[0].value_classification}).catch(()=>$('fg').textContent='실패');
+get('https://api.alternative.me/fng/').then(j=>{FG=+j.data[0].value;debate();$('fg').textContent=j.data[0].value;$('fgt').textContent=j.data[0].value_classification}).catch(()=>$('fg').textContent='실패');
 get('https://mempool.space/api/v1/fees/recommended').then(f=>$('fee').textContent=f.fastestFee).catch(()=>$('fee').textContent='실패');
 get('https://mempool.space/api/blocks/tip/height').then(h=>{const next=(Math.floor(h/210000)+1)*210000;$('half').textContent='약 '+n((next-h)/144)+'일';$('halfb').textContent=n(next-h)+'블록 남음'}).catch(()=>$('half').textContent='실패');
 tab(0);cal();setInterval(cal,60000);showAl();chart(2);diagnose();setInterval(diagnose,300000);addEventListener('resize',draw);
