@@ -3,6 +3,7 @@
 <title>Bitcoin Daily Intelligence</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="BTC Daily">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;600&family=Jua&display=swap">
 <style>
 :root{--bg:#050506;--card:#121216e6;--line:#ffffff17;--tx:#e8eaf0;--m:#8f94a3;--a:#6aa8ff;--a2:#c7a6ff;--up:#3ecf9a;--dn:#ff6f70;--o1:#2f4ea82b;--o2:#8a5a1622}
 [data-t=sand]{--bg:#14110d;--a:#e6c99a;--a2:#f1e3c6;--o1:#a0793a33;--o2:#6d5a3a2b}
@@ -26,15 +27,27 @@ canvas{display:block;width:100%;height:320px;margin:10px 0}
 input{width:100%;font-size:16px;color:var(--tx);background:none;border:1px solid var(--line);border-radius:99px;padding:6px 14px}
 section{display:none}section.on2{display:block;animation:in .3s}@keyframes in{from{opacity:0;transform:translateY(6px)}}
 nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:4px;padding:5px;border-radius:99px;background:color-mix(in srgb,var(--bg) 80%,transparent);border:1px solid var(--line);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
-nav button{border-color:transparent;padding:7px 13px}#tv{height:68vh;min-height:430px;border-radius:14px;overflow:hidden}
+nav button{border-color:transparent;padding:7px 13px}#tv{height:520px;border-radius:14px;overflow:hidden}#tv iframe{width:100%!important;height:520px!important}
 .g{border-color:#3ecf9a55}.r{border-color:#ff6f7055}.tag{font-size:11px;border-radius:8px;padding:2px 8px;border:1px solid var(--line)}.t1{color:#e9a81c;border-color:#e9a81c66;background:#e9a81c14}.t2{color:#32b8cc;border-color:#32b8cc66;background:#32b8cc14}
 .big{font-size:17px;font-weight:700}.ttl{font-size:14px;font-weight:700;margin:18px 2px 2px}.news{display:block;color:var(--tx)!important}.news b{display:block;font-size:14px;margin-top:3px}
+body{font-family:"IBM Plex Sans KR",-apple-system,sans-serif}
+[data-t=night] .bg{background:radial-gradient(520px 340px at 50% -5%,#1b2a55,transparent)}
+[data-t=sand]{--bg:#0b0907;--card:#17130ee8;--line:#d9b36a40;--tx:#f4ecdc;--m:#a8997c;--a:#e2bd74;--a2:#fff0cc}
+[data-t=sand] body{font-family:"Gowun Batang",serif}
+[data-t=sand] .bg{background:radial-gradient(480px 340px at 85% 0,#b08a3c40,transparent),radial-gradient(420px 420px at 0 100%,#6b4a1e45,transparent),repeating-linear-gradient(135deg,#d9b36a0a 0 1px,transparent 1px 18px)}
+[data-t=sand] .card{border-radius:8px;box-shadow:inset 0 1px #fff0cc14,0 12px 30px #0007}
+[data-t=sand] button{border-radius:5px}
+[data-t=light]{--bg:#fff5f8;--card:#ffffffe0;--line:#f3bfd4;--tx:#4a3345;--m:#98778c;--a:#e05f92;--a2:#8f79e8;--up:#1f9e7a;--dn:#e2546a}
+[data-t=light] body{font-family:"Jua",sans-serif;font-size:14px}
+[data-t=light] .bg{background:radial-gradient(#f7a8c655 3px,transparent 4px) 0 0/34px 34px,radial-gradient(#b9a8ff45 3px,transparent 4px) 17px 17px/34px 34px,linear-gradient(170deg,#ffe6f0,#f0ecff 55%,#e6f7ff)}
+[data-t=light] .card{border-radius:28px;border-width:2px;box-shadow:0 6px 0 #f3bfd455}
 </style></head><body><div class="bg"></div>
 <main>
 <div class="row"><div><h1>Bitcoin Daily</h1><small id="today"></small></div><button id="th">테마</button></div>
 <section id="s0">
 <div class="card"><div class="row"><h2>BTC · 업비트</h2><small id="st">연결 중</small></div><div class="price" id="krw">—</div><div class="row"><span id="krwc"></span><span><span id="usd">—</span> <span id="usdc"></span></span></div>
 <div class="bar"><i id="pos"></i></div><div class="row"><small id="lo">저가</small><small>24시간 위치</small><small id="hi">고가</small></div></div>
+<div class="card"><h2>30초 브리핑</h2><div class="row"><button onclick="speak()">▶ 소리로 듣기</button><button onclick="speechSynthesis.cancel()">정지</button><button onclick="share()">요약 공유</button></div><small id="sh"></small></div>
 <div class="card"><h2>오늘의 일정 (한국시간)</h2><div id="td"></div><div id="up3"></div></div>
 <div class="ttl">주요 뉴스 TOP 3</div><div id="news"><div class="card"><small>불러오는 중…</small></div></div>
 <div class="ttl">비트코인 악재 뉴스</div><div id="bad"><div class="card"><small>불러오는 중…</small></div></div>
@@ -55,8 +68,8 @@ nav button{border-color:transparent;padding:7px 13px}#tv{height:68vh;min-height:
 <section id="s2"><div id="cal"></div><small>한국시간 · 2026.12.22 확인한 공식 일정 · 자동 갱신 안 됨</small></section>
 <section id="s3"><div class="card"><h2>가격 알림 (앱이 켜져 있을 때)</h2><input id="al" type="number" inputmode="numeric" placeholder="목표 가격(원)"><div class="row"><small id="am"></small><button onclick="setAl()">설정</button></div></div>
 <div class="card"><h2>뉴스·자료</h2><div class="row"><a href="https://www.coindesk.com" target="_blank">CoinDesk</a><a href="https://www.theblock.co" target="_blank">The Block</a><a href="https://kr.cointelegraph.com" target="_blank">코인텔레그래프</a><a href="https://farside.co.uk/btc/" target="_blank">ETF 흐름</a></div></div></section>
-<section id="s4"><div class="chips" id="sym" style="margin-top:12px"></div><div class="card" style="padding:6px"><div id="tv"></div></div>
-<small>차트 위 종목 이름을 누르면 다른 종목을 검색할 수 있어요. 차트: TradingView · 일부 시세는 지연될 수 있어요. 나스닥은 선물이 아닌 나스닥100 CFD예요.</small></section>
+<section id="s4"><div class="chips" id="sym" style="margin-top:12px"></div><a class="card news" target="_blank" href="https://kr.tradingview.com/chart/?symbol=CME_MINI%3ANQ1!"><small style="color:#ffc233">CME · NQ1!</small><b>나스닥 100 선물 차트 열기 ↗</b></a><div class="card" style="padding:6px"><div id="tv"></div></div>
+<small>차트 위 종목 이름을 누르면 다른 종목을 검색할 수 있어요. 차트: TradingView · 일부 시세는 지연될 수 있어요. 앱 안의 나스닥100은 CFD이고, 실제 선물은 위 버튼으로 열어요.</small></section>
 </main><nav></nav>
 <script>
 const $=id=>document.getElementById(id),n=(v,d=0)=>(+v).toLocaleString('en-US',{maximumFractionDigits:d});
@@ -67,7 +80,7 @@ const pc=(id,p)=>{$(id).className=p>=0?'up':'dn';$(id).textContent=(p>=0?'+':'')
 const CB='https://api.exchange.coinbase.com/products/BTC-USD/';
 const candles=g=>get(CB+'candles?granularity='+g).then(d=>d.reverse().map(c=>({t:c[0],l:c[1],h:c[2],o:c[3],c:c[4],v:c[5]})));
 $('today').textContent=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'long'}).format(new Date());
-const TH=['night','sand','light'];let th=ls('theme')||0;const theme=()=>document.documentElement.dataset.t=TH[th];theme();$('th').onclick=()=>{th=(th+1)%3;ls('theme',th);theme();draw()};
+const TH=['night','sand','light'];let th=ls('theme')||0;const theme=()=>{document.documentElement.dataset.t=TH[th];$('th').textContent=['심플','고급','귀여움'][th]+' 테마'};theme();$('th').onclick=()=>{th=(th+1)%3;ls('theme',th);theme();draw()};
 function btn(box,t,f){const b=document.createElement('button');b.textContent=t;b.onclick=f;$(box).append(b);return b}
 const nav=document.querySelector('nav'),tabs=[];
 ['홈','차트','일정','더보기','종목'].forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>tab(i);nav.append(b);tabs.push(b)});
@@ -76,7 +89,7 @@ function tab(i){tabs.forEach((b,j)=>{b.className=i==j?'on':'';$('s'+j).className
 const SY=[['나스닥100','FOREXCOM:NSXUSD'],['MSTR','NASDAQ:MSTR'],['엔비디아','NASDAQ:NVDA'],['SK하이닉스 ADR','NASDAQ:SKHY'],['비트코인','BINANCE:BTCUSDT'],['이더리움','BINANCE:ETHUSDT'],['금','OANDA:XAUUSD']];
 var symOn=false;
 function show(i){symOn=true;[...$('sym').children].forEach((b,j)=>b.className=i==j?'on':'');const box=$('tv');box.innerHTML='<div class="tradingview-widget-container__widget" style="height:100%"></div>';const s=document.createElement('script');s.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';s.async=true;
-s.textContent=JSON.stringify({symbol:SY[i][1],autosize:true,interval:'D',timezone:'Asia/Seoul',theme:th==2?'light':'dark',style:'1',locale:'kr',allow_symbol_change:true,hide_side_toolbar:false,studies:[5,50,100].map(n=>({id:'MASimple@tv-basicstudies',inputs:{length:n}}))});box.className='tradingview-widget-container';box.append(s)}
+s.textContent=JSON.stringify({symbol:SY[i][1],width:'100%',height:520,interval:'D',timezone:'Asia/Seoul',theme:th==2?'light':'dark',style:'1',locale:'kr',allow_symbol_change:true,hide_side_toolbar:false,studies:[5,50,100].map(n=>({id:'MASimple@tv-basicstudies',inputs:{length:n}}))});box.className='tradingview-widget-container';box.append(s)}
 SY.forEach((s,i)=>btn('sym',s[0],()=>show(i)));
 const R=[['1분',60],['15분',900],['1시간',3600],['6시간',21600],['1일',86400]],TL=['이동','추세선','수평선','펜'];
 let cur=2,D=[],tool=0,draft=null,V={},ma={5:1,20:1,50:1,100:1},sr=true;
@@ -105,6 +118,9 @@ cv.onpointerdown=e=>{if(!tool||!D.length)return;cv.setPointerCapture(e.pointerId
 cv.onpointermove=e=>{if(!draft)return;const p=pt(e);if(draft.k==1)draft.p[1]=p;else if(draft.k==2)draft.p=[p];else draft.p.push(p);draw()};
 cv.onpointerup=cv.onpointercancel=()=>{if(draft){list().push(draft);draft=null;keep();draw()}};
 
+const brief=()=>`비트코인 브리핑. 원화 가격 ${px?n(px)+'원':'확인 중'}. 24시간 ${chg>=0?'상승':'하락'} ${Math.abs(chg).toFixed(1)}퍼센트. 흐름은 ${$('mood').textContent}. ${E[0]?'다음 일정은 '+kd(E[0][0])+', '+E[0][1]+'.':''}`;
+function speak(){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(brief());u.lang='ko-KR';speechSynthesis.speak(u)}
+function share(){const t=brief();(navigator.share?navigator.share({text:t}):navigator.clipboard.writeText(t).then(()=>$('sh').textContent='복사했어요')).catch(()=>{})}
 let M=null,FG=null,chg=0;
 function debate(){if(!M||!usd)return;const up=[],dn=[],mid=[];
 [5,20,50,100].forEach(p=>(usd>M['m'+p]?up:dn).push(p+'일선 '+(usd>M['m'+p]?'위':'아래')));
