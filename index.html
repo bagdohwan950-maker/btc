@@ -33,13 +33,14 @@ nav button{border-color:transparent;padding:7px 17px}
 <section id="s0">
 <div class="card"><div class="row"><h2>BTC · 업비트</h2><small id="st">연결 중</small></div><div class="price" id="krw">—</div><div class="row"><span id="krwc"></span><span><span id="usd">—</span> <span id="usdc"></span></span></div>
 <div class="bar"><i id="pos"></i></div><div class="row"><small id="lo">저가</small><small>24시간 위치</small><small id="hi">고가</small></div></div>
+<div class="card"><h2>오늘의 일정 (한국시간)</h2><div id="td"></div><div id="up3"></div></div>
+<div class="card"><h2>주요 뉴스</h2><div id="news"><small>불러오는 중…</small></div></div>
 <div class="card"><h2>AI 없이 계산한 시장 진단</h2><div class="v" id="mood">분석 중…</div><div id="why"></div><small>일봉 지표 요약이며 매매 신호가 아니에요.</small></div>
 <div class="grid">
 <div class="card"><h2>김치 프리미엄</h2><div class="v" id="kp">—</div><small id="fx">환율 확인 중</small></div>
 <div class="card"><h2>공포·탐욕</h2><div class="v" id="fg">—</div><small id="fgt">alternative.me</small></div>
 <div class="card"><h2>네트워크 수수료</h2><div class="v" id="fee">—</div><small>sat/vB · mempool.space</small></div>
 <div class="card"><h2>다음 반감기</h2><div class="v" id="half">—</div><small id="halfb">블록 확인 중</small></div></div>
-<div class="card"><h2>다음 변동성 일정</h2><div class="v" id="nx"></div><small id="nxt"></small></div>
 </section>
 <section id="s1"><div class="card"><div class="chips" id="rng"></div><canvas id="cv"></canvas><div class="chips" id="tools"></div><small id="chn"></small></div>
 <div class="card"><h2>시간대별 흐름 (20개 평균 대비)</h2><div id="mtf"></div></div></section>
@@ -97,8 +98,14 @@ const rows=await Promise.all([[2,'1시간'],[3,'6시간'],[4,'1일']].map(async(
 const F='https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm',B='https://www.bls.gov/schedule/2027/',E=[['2026-12-23T08:30','11월 PCE 물가 · 3분기 GDP','높음','https://www.bea.gov/news/schedule'],['2026-12-30T14:00','FOMC 의사록','보통','https://www.federalreserve.gov/newsevents/2026-december.htm'],['2027-01-08T08:30','12월 고용보고서','높음',B+'01_sched.htm'],['2027-01-13T08:30','12월 CPI','높음',B+'01_sched.htm'],['2027-01-27T14:00','FOMC 금리 결정 (잠정)','높음',F],['2027-01-28T08:30','12월 PCE 물가','높음','https://www.bea.gov/news/schedule'],['2027-02-05T08:30','1월 고용보고서','높음',B+'02_sched.htm'],['2027-02-11T08:30','1월 CPI','높음',B+'02_sched.htm']].map(e=>[new Date(e[0]+':00-05:00'),...e.slice(1)]).filter(e=>e[0]>Date.now()-36e5);
 const left=t=>{const m=Math.floor((t-Date.now())/6e4);return m<0?'발표됨':m<1440?Math.floor(m/60)+'시간 '+m%60+'분 남음':Math.floor(m/1440)+'일 '+Math.floor(m%1440/60)+'시간 남음'};
 function cal(){$('cal').innerHTML=E.map(e=>`<div class="card"><div class="row"><small>${left(e[0])}</small><small class="${e[2]=='높음'?'dn':''}">${e[2]}</small></div><div class="v">${kd(e[0])}</div><div class="row"><span>${e[1]}</span><a href="${e[3]}" target="_blank">출처</a></div></div>`).join('');
-$('nx').textContent=E[0]?E[0][1]:'일정 업데이트 필요';$('nxt').textContent=E[0]?kd(E[0][0])+' · '+left(E[0][0]):''}
+const day=d=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(d),now=day(new Date()),row=e=>`<div class="row"><span>${e[1]}<br><small>${kd(e[0])}</small></span><small class="${e[2]=='높음'?'dn':''}">${left(e[0])}</small></div>`,T=E.filter(e=>day(e[0])==now);
+$('td').innerHTML=T.length?T.map(row).join(''):'<div class="v">오늘은 예정된 주요 발표가 없어요</div>';
+$('up3').innerHTML='<small>다가오는 일정</small>'+E.filter(e=>day(e[0])!=now).slice(0,3).map(row).join('')}
 
+async function news(){for(const [src,u] of [['코인텔레그래프','https://kr.cointelegraph.com/rss'],['CoinDesk (영문)','https://www.coindesk.com/arc/outboundfeeds/rss/']]){try{const j=await get('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u));if(!j.items?.length)throw 0;$('news').textContent='';
+j.items.slice(0,5).forEach(x=>{const a=document.createElement('a'),s=document.createElement('small');a.href=/^https?:/.test(x.link)?x.link:'#';a.target='_blank';a.style.cssText='display:block;padding:7px 0;color:var(--tx)';a.textContent=x.title;s.style.display='block';s.textContent=src+' · '+kd(new Date(x.pubDate.replace(' ','T')+'Z'));a.append(s);$('news').append(a)});return}catch{}}
+$('news').innerHTML='<a href="https://kr.cointelegraph.com" target="_blank">뉴스를 불러오지 못했어요. 눌러서 직접 보기</a>'}
+news();setInterval(news,900000);
 let px=0,usd=0,fx=0,al=ls('alert');
 function premium(){if(px&&usd&&fx)pc('kp',(px/(usd*fx)-1)*100)}
 function showAl(){$('am').textContent=al?'₩'+n(al.p)+(al.up?' 이상':' 이하')+' 대기 중':''}
