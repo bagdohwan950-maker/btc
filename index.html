@@ -50,6 +50,9 @@ body{font-family:"IBM Plex Sans KR",-apple-system,sans-serif}
 <section id="s0">
 <div class="card"><div class="row"><h2>BTC · 업비트</h2><small id="st">연결 중</small></div><div class="price" id="krw">—</div><div class="row"><span id="krwc"></span><span><span id="usd">—</span> <span id="usdc"></span></span></div>
 <div class="bar"><i id="pos"></i></div><div class="row"><small id="lo">저가</small><small>24시간 위치</small><small id="hi">고가</small></div></div>
+<div class="card"><div class="row"><h2>🔎 급등락 원인 분석 (최근 24시간)</h2><button onclick="why()">다시 분석</button></div><div class="big" id="yv">분석 중…</div><div id="yl"></div><div id="yn"></div><div class="row"><small>🐋 앱을 켠 뒤 큰 체결(50만 달러↑)</small></div><div id="wh"><small>지켜보는 중…</small></div><small>바이낸스 시세로 추정해요. 누가 샀는지, 세력의 조작인지는 확인할 수 없어요.</small></div>
+<div class="card"><h2>👥 대중 심리 쏠림 (바이낸스 선물)</h2><div class="big" id="cr">확인 중…</div><div id="crl"></div><small>쏠렸다고 반드시 반대로 가지는 않아요. 진입 신호가 아니에요.</small></div>
+<div class="card"><h2>🌙 언제 크게 움직이나 (한국시간)</h2><div id="ses">분석 중…</div></div>
 <div class="card wx"><div id="wi">⏳</div><div><h2>오늘의 시장 날씨</h2><div class="big" id="wt">관측 중…</div><small id="ws"></small></div></div>
 <div class="card"><h2>오늘 하루 요약</h2><div id="sum">데이터를 모으는 중…</div><div class="row"><small id="sh"></small><button onclick="share()">요약 공유</button></div></div>
 <div class="card"><h2>🔥 위험한 시간대 지도 (한국시간)</h2><div id="hm"></div><div id="hmt">분석 중…</div><small>최근 약 12일의 1시간 봉 평균 변동폭이에요. 진할수록 많이 출렁였어요.</small></div>
@@ -140,6 +143,26 @@ function range(){if(HD.length<16)return;const r=k=>(k.h-k.l)/k.o*100,t=HD[HD.len
 $('rg').innerHTML=`평소의 <span class="${p>100?'dn':'up'}">${p.toFixed(0)}%</span> 움직였어요`;$('rgi').style.left=Math.min(100,p/2)+'%';
 $('rgt').textContent=`오늘(09시부터) 고저 차 ${r(t).toFixed(1)}% · 지난 14일 평균 ${av.toFixed(1)}% · 막대 가운데가 평소 수준`}
 heat();setInterval(heat,900000);
+const BN='https://data-api.binance.vision/api/v3/',FA='https://fapi.binance.com/',M$=v=>'$'+(v/1e6).toFixed(1)+'M';
+async function why(){try{const k=(await get(BN+'klines?symbol=BTCUSDT&interval=15m&limit=96')).map(a=>({t:a[0],o:+a[1],c:+a[4],v:+a[5],b:+a[9]})),mv=(k[k.length-1].c/k[0].o-1)*100,vol=k.reduce((s,x)=>s+x.v,0),buy=k.reduce((s,x)=>s+x.b,0)/vol*100,big=k.reduce((a,x)=>Math.abs(x.c-x.o)>Math.abs(a.c-a.o)?x:a),times=big.v/(vol/k.length),up=mv>=0,s=(c,t)=>`<span class="${c}">${t}</span>`;
+let oi=null,fr=null;try{const o=await get(FA+'futures/data/openInterestHist?symbol=BTCUSDT&period=15m&limit=96');oi=(o[o.length-1].sumOpenInterest/o[0].sumOpenInterest-1)*100}catch{}try{fr=(await get(FA+'fapi/v1/premiumIndex?symbol=BTCUSDT')).lastFundingRate*100}catch{}
+$('yv').innerHTML=s(up?'up':'dn',(up?'+':'')+mv.toFixed(2)+'% ')+(Math.abs(mv)>=5?(up?'급등':'급락'):Math.abs(mv)>=2?(up?'상승':'하락'):'큰 움직임 없음');
+const L=[`⏱ 가장 크게 움직인 때 ${s('hc',kd(new Date(big.t)))}, 거래량이 평균의 ${s('hg',times.toFixed(1)+'배')}`,`⚖️ 시장가 매수 비중 ${s(buy>=50?'up':'dn',buy.toFixed(1)+'%')} · ${buy>=52?'적극 매수가 우세':buy<=48?'적극 매도가 우세':'매수·매도가 비슷'}`];
+if(oi!=null)L.push(`📦 미결제약정 ${s(oi>=0?'up':'dn',(oi>=0?'+':'')+oi.toFixed(1)+'%')} · ${Math.abs(oi)<1?'포지션 변화가 작아요':oi>0?(up?'새 롱 진입이 늘었을 가능성':'새 숏 진입이 늘었을 가능성'):(up?'숏 청산·되사기(숏 스퀴즈) 가능성':'롱 청산·손절 가능성')}`);
+if(fr!=null)L.push(`💸 펀딩비 ${s('hg',fr.toFixed(4)+'%')} · ${fr>.02?'롱 쏠림':fr<-.005?'숏 쏠림':'보통'}`);
+$('yl').innerHTML=L.map(x=>`<div style="padding:4px 0">${x}</div>`).join('');
+try{const q='https://news.google.com/rss/search?hl=ko&gl=KR&ceid=KR:ko&q='+encodeURIComponent('비트코인 '+(up?'(급등 OR 상승)':'(급락 OR 하락)')+' when:2d'),j=await get('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(q)),near=j.items.filter(x=>{const d=Date.parse(x.pubDate.replace(' ','T')+'Z')-big.t;return d>-216e5&&d<432e5}).slice(0,3);if(!near.length)throw 0;
+$('yn').innerHTML='<small>📰 그 시각 전후의 관련 뉴스 (원인인지는 직접 확인)</small>';near.forEach(x=>{const a=document.createElement('a');a.href=/^https?:/.test(x.link)?x.link:'#';a.target='_blank';a.style.cssText='display:block;padding:5px 0';a.textContent='· '+x.title;$('yn').append(a)})}catch{$('yn').innerHTML='<small>📰 관련 뉴스를 찾지 못했어요.</small>'}}catch{$('yv').textContent='분석 데이터 연결 실패';$('yl').textContent=''}}
+const WH=[];sock('wss://data-stream.binance.vision/ws',{method:'SUBSCRIBE',params:['btcusdt@aggTrade'],id:1},m=>{const v=m.p*m.q;if(!(v>=5e5))return;WH.unshift({v,sell:m.m,t:m.T});const b=WH.filter(x=>!x.sell).reduce((s,x)=>s+x.v,0),se=WH.filter(x=>x.sell).reduce((s,x)=>s+x.v,0);
+$('wh').innerHTML=`<div class="row"><span class="up">매수 ${M$(b)}</span><span class="dn">매도 ${M$(se)}</span></div>`+WH.slice(0,3).map(x=>`<div class="row"><small>${new Date(x.t).toLocaleTimeString('ko-KR')}</small><span class="${x.sell?'dn':'up'}">${x.sell?'매도':'매수'} ${M$(x.v)}</span></div>`).join('')});
+why();setInterval(why,300000);
+async function crowd(){try{const q='?symbol=BTCUSDT&period=1h&limit=500',[g,t,k]=await Promise.all([get(FA+'futures/data/globalLongShortAccountRatio'+q),get(FA+'futures/data/topLongShortPositionRatio'+q),get(BN+'klines?symbol=BTCUSDT&interval=1h&limit=500')]),L=+g[g.length-1].longAccount*100,T=+t[t.length-1].longAccount*100;
+$('cr').innerHTML=L>=60?'<span class="up">롱</span>에 쏠려 있어요':L<=45?'<span class="dn">숏</span>에 쏠려 있어요':'한쪽 쏠림은 크지 않아요';
+const px1=new Map(k.map(a=>[Math.floor(a[0]/36e5),+a[4]])),vals=g.map(x=>+x.longAccount).sort((a,b)=>a-b),cut=(r,low)=>{let n=0,up=0;g.forEach(x=>{const v=+x.longAccount,hr=Math.floor(x.timestamp/36e5),a=px1.get(hr),b=px1.get(hr+24);if(a&&b&&(low?v<=r:v>=r)){n++;if(b>a)up++}});return n?`${(up/n*100).toFixed(0)}% <small>(${n}시간 표본)</small>`:'표본 없음'};
+$('crl').innerHTML=`<div class="row"><small>전체 계정 롱 : 숏</small><span>${L.toFixed(0)} : ${(100-L).toFixed(0)}</span></div><div class="row"><small>상위 계정 포지션 롱 : 숏</small><span>${T.toFixed(0)} : ${(100-T).toFixed(0)}</span></div><small>최근 약 20일 검증 · 24시간 뒤 오른 비율</small><div class="row"><small>숏이 가장 많았던 때</small><span>${cut(vals[Math.floor(vals.length*.2)],true)}</span></div><div class="row"><small>롱이 가장 많았던 때</small><span>${cut(vals[Math.floor(vals.length*.8)],false)}</span></div>`}catch{$('cr').textContent='연결 실패';$('crl').textContent=''}}
+async function session(){try{const k=await get(BN+'klines?symbol=BTCUSDT&interval=1h&limit=1000'),S=[['☀️ 낮 09~17시',9,17],['🌆 저녁 17~23시',17,23],['🌙 밤·새벽 23~09시',23,9]].map(([n,a,b])=>{const r=k.filter(x=>{const h=hourKST(x[0]/1000);return a<b?h>=a&&h<b:h>=a||h<b}).map(x=>(x[4]/x[1]-1)*100);return{n,avg:r.reduce((s,v)=>s+Math.abs(v),0)/r.length,u:r.filter(v=>v>=1).length,d:r.filter(v=>v<=-1).length}}),mx=S.reduce((a,x)=>x.avg>a.avg?x:a);
+$('ses').innerHTML=S.map(x=>`<div class="row"><span class="${x==mx?'hg':''}">${x.n}</span><span><small>시간당 ${x.avg.toFixed(2)}%</small> <span class="up">▲${x.u}</span> <span class="dn">▼${x.d}</span></span></div>`).join('')+'<small>최근 약 41일 · ▲▼는 1시간에 1% 이상 움직인 횟수</small>'}catch{$('ses').textContent='연결 실패'}}
+crowd();session();setInterval(crowd,900000);
 let M=null,FG=null,chg=0;
 function debate(){if(!M||!usd)return;summary();const up=[],dn=[],mid=[];
 [5,20,50,100].forEach(p=>(usd>M['m'+p]?up:dn).push(p+'일선 '+(usd>M['m'+p]?'위':'아래')));
