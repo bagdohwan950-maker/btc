@@ -1,0 +1,100 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bitcoin Daily Intelligence</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BTC Daily"><meta name="theme-color" content="#08090b">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<style>
+:root{--g:#e8c37a;--c:#67dbe6;--m:#8b8d96;--card:#111216;--line:#23252c;--up:#3fd39a;--dn:#ff6f70}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#08090b;color:#f3f3f5;font:15px/1.65 -apple-system,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:560px;margin:auto;padding:18px}
+#intro{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle at 50% 20%,#35270d,transparent 55%),radial-gradient(circle at 50% 100%,#082d33,transparent 55%),#08090b}
+#intro:before{content:"";position:absolute;inset:0;background:linear-gradient(#ffffff0a 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,#ffffff0a 1px,transparent 1px) 0 0/44px 44px}
+#intro>*{position:relative}#intro img{width:112px;border-radius:28px;box-shadow:0 0 60px #e8c37a44}
+h1{font-size:28px;line-height:1.2;margin:26px 0 10px;letter-spacing:-.5px;background:linear-gradient(90deg,var(--g),#fff,var(--c));-webkit-background-clip:text;color:transparent}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 14px}
+.go{margin-top:34px;padding:14px 54px;border-color:#e8c37a88}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}
+h2{font-size:16px;margin:24px 0 4px}small,.m{color:var(--m);font-size:12px}
+.big{font-size:40px;font-weight:700;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.dn{color:var(--dn)}b{color:var(--g)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .card{margin:0}
+nav{display:flex;gap:8px;overflow-x:auto;position:sticky;top:env(safe-area-inset-top);background:#08090b;padding:10px 0;z-index:2}
+nav button,.r button{white-space:nowrap}.on{border-color:var(--c);color:var(--c)}
+section{display:none}section.show{display:block}
+a{color:var(--c);text-decoration:none}svg{width:100%;height:130px}
+textarea{width:100%;min-height:74px;background:#0b0c0f;color:#fff;border:1px solid var(--line);border-radius:12px;padding:11px;font:16px inherit;margin:4px 0 10px}
+label{display:block;padding:7px 0}.hi{border-color:#ff6f7055}
+</style></head><body>
+<div id="intro"><img src="icon-512.png" alt=""><h1>BITCOIN DAILY<br>INTELLIGENCE</h1><p class="m">시장 · 거시경제 · 변동성 · 기록</p><button class="go" onclick="intro.remove()">입장하기 →</button></div>
+<main>
+<small id="today"></small><h2 style="margin-top:0;font-size:21px">Daily Intelligence</h2>
+<div class="card"><small>BTC / KRW · 업비트</small><div class="big" id="krw">—</div><div id="krwc"></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
+<small>BTC / USD · Coinbase</small><div style="font-size:24px;font-weight:700" id="usd">—</div><div id="usdc"></div><small id="upd">불러오는 중…</small></div>
+<nav></nav>
+<section id="s0">
+<div class="card"><b>오늘의 요약</b> <small>(시세로 자동 계산, AI 분석 아님)</small><p id="sum">—</p></div>
+<div class="card"><div class="r" id="rng"></div><svg id="ch" viewBox="0 0 300 100" preserveAspectRatio="none"></svg><small id="chn"></small></div>
+<div class="grid"><div class="card"><small>24시간 고가</small><div id="hi">—</div></div><div class="card"><small>24시간 저가</small><div id="lo">—</div></div>
+<div class="card"><small>24시간 거래량(Coinbase)</small><div id="vol">—</div></div><div class="card"><small>공포·탐욕 지수</small><div id="fg">—</div></div></div>
+<h2>뉴스 원문</h2><div class="card"><a href="https://www.coindesk.com" target="_blank">CoinDesk</a> · <a href="https://www.theblock.co" target="_blank">The Block</a> · <a href="https://kr.cointelegraph.com" target="_blank">코인텔레그래프</a><br><a href="https://farside.co.uk/btc/" target="_blank">현물 ETF 자금 흐름 (Farside)</a></div>
+<h2>거시경제 · 최신값 확인</h2><div id="mac"></div>
+</section>
+<section id="s1"><p class="m">한국시간(KST) 기준 · 2026.12.22 공식 일정 확인<br>일정은 바뀔 수 있고, 자동 갱신되지 않아요.</p><div id="cal"></div></section>
+<section id="s2">
+<div class="card" style="border-color:#3fd39a55"><b class="up">상승 관점</b><p>금리 인하 기대 확대, 현물 ETF 순유입, 거래량을 동반한 반등이 있는지 확인하세요.</p></div>
+<div class="card hi"><b class="dn">하락 관점</b><p>물가 재상승·추가 금리 인상, ETF 순유출, 레버리지 청산 확대가 있는지 확인하세요.</p></div>
+<div class="card"><b>중립 관점</b><p>연말처럼 거래가 얇으면 작은 주문에도 크게 흔들려 방향을 판단하기 어려워요.</p></div>
+<div class="card"><small>오늘의 금융 개념</small><p id="term"></p><small>토론 질문</small><p id="q"></p></div></section>
+<section id="s3"><div class="card"><b>진입 전 원칙</b><div id="chk"></div></div>
+<div class="card"><div id="form"></div><button onclick="save()">오늘 기록 저장</button> <button onclick="exp()">백업 복사</button><br><small id="st">기록은 이 기기에만 저장돼요.</small></div><div id="hist"></div></section>
+<p class="m" style="margin:24px 0">학습·관찰용이며 매수·매도 신호가 아닙니다.<br>아이폰 설치: Safari → 공유 → <b>홈 화면에 추가</b></p>
+</main>
+<script>
+const $=id=>document.getElementById(id),kd=d=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit'}).format(d);
+const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());$('today').textContent=day+' KST';
+const nav=document.querySelector('nav');['브리핑','변동성 일정','토론 & 학습','관찰 일지'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>tab(i);nav.append(b)});
+function tab(i){[...nav.children].forEach((b,j)=>{b.className=i==j?'on':'';$('s'+j).className=i==j?'show':''})}tab(0);
+const get=u=>fetch(u,{signal:AbortSignal.timeout(9000)}).then(r=>{if(!r.ok)throw 0;return r.json()});
+const n=(v,d=0)=>(+v).toLocaleString('en-US',{maximumFractionDigits:d});
+const pc=(el,p)=>{$(el).className=p>=0?'up':'dn';$(el).textContent=(p>=0?'▲ ':'▼ ')+Math.abs(p).toFixed(2)+'%'};
+const CB='https://api.exchange.coinbase.com/products/BTC-USD/';
+async function price(){let ok=0;
+try{const[u]=await get('https://api.upbit.com/v1/ticker?markets=KRW-BTC');$('krw').textContent='₩'+n(u.trade_price);pc('krwc',u.signed_change_rate*100);$('krwc').textContent+=' (전일 09:00 대비)';ok++}catch{$('krw').textContent='연결 실패';$('krwc').textContent=''}
+try{const s=await get(CB+'stats'),p=(s.last/s.open-1)*100,r=(s.high-s.low)/s.open*100;$('usd').textContent='$'+n(s.last);pc('usdc',p);$('usdc').textContent+=' (24시간)';$('hi').textContent='$'+n(s.high);$('lo').textContent='$'+n(s.low);$('vol').textContent=n(s.volume)+' BTC';
+$('sum').textContent=`최근 24시간 비트코인은 ${Math.abs(p).toFixed(2)}% ${p>=0?'올랐':'내렸'}어요. 고가와 저가의 차이는 ${r.toFixed(1)}%로 변동폭은 ${r<2?'작은':r<5?'보통인':'큰'} 편이에요. 다음 일정은 '${next[1]}'(${kd(next[0])})입니다.`;ok++}catch{['usd','hi','lo','vol','sum'].forEach(i=>$(i).textContent='연결 실패');$('usdc').textContent=''}
+$('upd').textContent=(ok==2?'업데이트 ':'일부 연결 실패 · 시도 ')+new Date().toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul'})}
+let cur=1;const R=[['1시간',60,60],['24시간',900,96],['7일',3600,168],['30일',21600,120]];
+R.forEach((r,i)=>{const b=document.createElement('button');b.textContent=r[0];b.onclick=()=>chart(i);$('rng').append(b)});
+async function chart(i){cur=i;[...$('rng').children].forEach((b,j)=>b.className=i==j?'on':'');$('ch').innerHTML='';
+try{const d=(await get(CB+'candles?granularity='+R[i][1])).slice(0,R[i][2]).reverse().map(c=>c[4]);if(i!=cur)return;const a=Math.min(...d),z=Math.max(...d);
+$('ch').innerHTML=`<polyline fill="none" stroke="#67dbe6" stroke-width="1.6" vector-effect="non-scaling-stroke" points="${d.map((v,k)=>k/(d.length-1)*300+','+(96-(v-a)/(z-a||1)*92)).join(' ')}"/>`;$('chn').textContent=`$${n(a)} ~ $${n(z)} (종가 기준, Coinbase)`}catch{$('chn').textContent='차트 연결 실패'}}
+const BEA='https://www.bea.gov/news/schedule',BLS='https://www.bls.gov/schedule/2027/01_sched.htm',FED='https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm';
+// 미국 동부 표준시(EST, UTC-5)로 적고, KST 변환은 자동
+const E=[['2026-12-23T08:30','11월 PCE 물가 · 3분기 GDP(확정치)',3,BEA,'확정','물가가 예상보다 높으면 금리 부담 우려'],
+['2026-12-30T14:00','FOMC 의사록 (12월 회의)',2,'https://www.federalreserve.gov/newsevents/2026-december.htm','확정','추가 긴축 논의 강도 확인'],
+['2027-01-08T08:30','12월 고용보고서',3,BLS,'확정','고용 강도에 따라 금리 전망 변화'],
+['2027-01-13T08:30','12월 CPI 소비자물가',3,BLS,'확정','인플레이션 방향을 보는 핵심 지표'],
+['2027-01-27T14:00','FOMC 금리 결정',3,FED,'잠정','결정과 기자회견 전후 급등락 주의'],
+['2027-01-28T08:30','12월 PCE 물가',3,BEA,'확정','연준이 중시하는 물가 지표'],
+['2027-02-05T08:30','1월 고용보고서',3,'https://www.bls.gov/schedule/2027/02_sched.htm','확정','금리 전망에 영향'],
+['2027-02-11T08:30','1월 CPI',3,'https://www.bls.gov/schedule/2027/02_sched.htm','확정','물가 흐름 재확인']].map(e=>[new Date(e[0]+':00-05:00'),...e.slice(1)]);
+const up=E.filter(e=>e[0]>Date.now()-36e5),next=up[0]||[new Date(),'새 일정 업데이트 필요'];
+$('cal').innerHTML=up.map(([t,name,imp,src,c,why])=>{const h=Math.round((t-Date.now())/36e5);return`<div class="card ${imp==3?'hi':''}"><small>${h<0?'발표됨':h<24?h+'시간 남음':'D-'+Math.ceil(h/24)} · 중요도 ${imp==3?'높음':'보통'} · ${c}</small><div><b style="font-size:17px">${kd(t)}</b></div><div>${name}</div><small>${why}</small><br><a href="${src}" target="_blank">공식 출처 ↗</a></div>`}).join('')||'<div class="card">남은 일정이 없어요. 업데이트가 필요해요.</div>';
+$('mac').innerHTML=[['기준금리',FED,'금리가 오르면 위험자산엔 부담'],['CPI · 고용','https://www.bls.gov','물가·고용이 금리 방향을 좌우'],['PCE · GDP','https://www.bea.gov','연준의 핵심 물가와 경기'],['미국채 2년·10년','https://fred.stlouisfed.org/series/DGS10','수익률 상승은 투자 매력 경쟁'],['달러인덱스','https://www.tradingview.com/symbols/TVC-DXY/','강달러는 대체로 부담']].map(m=>`<div class="card"><a href="${m[1]}" target="_blank">${m[0]} ↗</a><br><small>${m[2]}</small></div>`).join('');
+const T=[['유동성: 원하는 때 원하는 가격에 사고팔 수 있는 정도','거래가 줄면 가격은 왜 더 흔들릴까?'],['변동성: 가격이 출렁이는 크기','감당할 수 있는 하루 손실은 어느 정도일까?'],['금리: 돈을 빌리는 값','금리가 오르면 투자자는 왜 현금·채권을 볼까?'],['ETF: 주식처럼 거래하는 펀드','ETF 자금 유출은 가격에 어떻게 전달될까?'],['PCE: 연준이 중시하는 소비 물가','CPI와 왜 다를까?'],['청산: 증거금 부족으로 포지션이 강제 종료','청산이 몰리면 왜 급락이 커질까?'],['시가총액: 가격 × 유통량','가격이 싸면 정말 싼 자산일까?']],t=T[Math.floor(Date.parse(day)/864e5)%7];$('term').textContent=t[0];$('q').textContent=t[1];
+const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage[k]||'null');localStorage[k]=JSON.stringify(v);return true}catch{return null}};
+const C=['저레버리지·격리 마진 유지','손절가를 먼저 정함','급등·급락 추격 금지','복수 매매 충동 없음'],ck=ls('ck'+day)||[];
+C.forEach((c,i)=>{const l=document.createElement('label');l.innerHTML='<input type="checkbox"> '+c;const x=l.firstChild;x.checked=!!ck[i];x.onchange=()=>{ck[i]=x.checked;ls('ck'+day,ck)};$('chk').append(l)});
+const F=['시장 상황','확인한 뉴스','나의 분석','긍정 근거','부정 근거','더 조사할 것'];
+$('form').innerHTML=F.map((f,i)=>`<small>${f}</small><textarea id="f${i}"></textarea>`).join('');
+let J=ls('journal')||{};(J[day]||[]).forEach((v,i)=>$('f'+i).value=v);
+function save(){J[day]=F.map((_,i)=>$('f'+i).value);$('st').textContent=ls('journal',J)?'저장했어요 ✓':'저장 실패';hist()}
+function exp(){navigator.clipboard.writeText(JSON.stringify(J,null,1)).then(()=>$('st').textContent='복사했어요. 메모 앱에 붙여넣으세요.',()=>$('st').textContent='복사 실패')}
+function hist(){$('hist').textContent='';Object.keys(J).sort().reverse().forEach(d=>{const e=document.createElement('details');e.className='card';e.innerHTML='<summary>'+d+'</summary>';J[d].forEach((v,i)=>{if(v){const p=document.createElement('p');p.textContent=F[i]+': '+v;e.append(p)}});$('hist').append(e)})}hist();
+price();chart(1);setInterval(()=>{if(!document.hidden)price()},30000);
+get('https://api.alternative.me/fng/').then(j=>$('fg').textContent=j.data[0].value+' · '+j.data[0].value_classification).catch(()=>$('fg').textContent='연결 실패');
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
