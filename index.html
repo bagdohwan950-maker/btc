@@ -26,6 +26,11 @@ section{display:none}section.show{display:block}
 a{color:var(--c);text-decoration:none}svg{width:100%;height:130px}
 textarea{width:100%;min-height:74px;background:#0b0c0f;color:#fff;border:1px solid var(--line);border-radius:12px;padding:11px;font:16px inherit;margin:4px 0 10px}
 label{display:block;padding:7px 0}.hi{border-color:#ff6f7055}
+body{background:radial-gradient(600px 380px at 0 0,#e8c37a22,transparent),radial-gradient(600px 420px at 100% 35%,#67dbe61c,transparent),#08090b;background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#ffffff08 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,#ffffff08 1px,transparent 1px) 0 0/40px 40px}
+.card{background:linear-gradient(160deg,#17181ee6,#0e0f13e6);box-shadow:inset 0 1px #ffffff0d,0 10px 30px #0006}
+nav{background:#08090bee}canvas{width:100%;height:300px;display:block;margin:8px 0}.r{display:flex;gap:6px;overflow-x:auto}.r button{padding:6px 11px;font-size:13px}
+input{width:100%;background:#0b0c0f;color:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:16px;margin:6px 0}.f{animation:f .5s}@keyframes f{from{color:var(--g)}}
 </style></head><body>
 <div id="intro"><img src="icon-512.png" alt=""><h1>BITCOIN DAILY<br>INTELLIGENCE</h1><p class="m">시장 · 거시경제 · 변동성 · 기록</p><button class="go" onclick="intro.remove()">입장하기 →</button></div>
 <main>
@@ -36,7 +41,9 @@ label{display:block;padding:7px 0}.hi{border-color:#ff6f7055}
 <nav></nav>
 <section id="s0">
 <div class="card"><b>오늘의 요약</b> <small>(시세로 자동 계산, AI 분석 아님)</small><p id="sum">—</p></div>
-<div class="card"><div class="r" id="rng"></div><svg id="ch" viewBox="0 0 300 100" preserveAspectRatio="none"></svg><small id="chn"></small></div>
+<div class="card"><div class="r" id="rng"></div><canvas id="cv"></canvas><div class="r" id="tools"></div><small id="chn"></small></div>
+<div class="card"><b>모의투자</b> <small>(가상 돈 · 현물 · 수수료 제외)</small><div id="pf"></div><input id="amt" type="number" inputmode="numeric" placeholder="금액(원)"><div class="r"><button onclick="trade(1)">가상 매수</button><button onclick="trade(-1)">가상 매도</button><button onclick="trade(0)">초기화</button></div><small id="tm"></small></div>
+<div class="card"><b>가격 알림</b> <small>(앱이 켜져 있을 때만)</small><input id="al" type="number" inputmode="numeric" placeholder="목표 가격(원)"><button onclick="setAl()">알림 설정</button><p id="am"></p></div>
 <div class="grid"><div class="card"><small>24시간 고가</small><div id="hi">—</div></div><div class="card"><small>24시간 저가</small><div id="lo">—</div></div>
 <div class="card"><small>24시간 거래량(Coinbase)</small><div id="vol">—</div></div><div class="card"><small>공포·탐욕 지수</small><div id="fg">—</div></div></div>
 <h2>뉴스 원문</h2><div class="card"><a href="https://www.coindesk.com" target="_blank">CoinDesk</a> · <a href="https://www.theblock.co" target="_blank">The Block</a> · <a href="https://kr.cointelegraph.com" target="_blank">코인텔레그래프</a><br><a href="https://farside.co.uk/btc/" target="_blank">현물 ETF 자금 흐름 (Farside)</a></div>
@@ -53,24 +60,57 @@ label{display:block;padding:7px 0}.hi{border-color:#ff6f7055}
 <p class="m" style="margin:24px 0">학습·관찰용이며 매수·매도 신호가 아닙니다.<br>아이폰 설치: Safari → 공유 → <b>홈 화면에 추가</b></p>
 </main>
 <script>
+const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage[k]||'null');localStorage[k]=JSON.stringify(v);return true}catch{return null}};
 const $=id=>document.getElementById(id),kd=d=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit'}).format(d);
 const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());$('today').textContent=day+' KST';
 const nav=document.querySelector('nav');['브리핑','변동성 일정','토론 & 학습','관찰 일지'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>tab(i);nav.append(b)});
-function tab(i){[...nav.children].forEach((b,j)=>{b.className=i==j?'on':'';$('s'+j).className=i==j?'show':''})}tab(0);
+function tab(i){if(!i)setTimeout(()=>window.dispatchEvent(new Event('resize')));[...nav.children].forEach((b,j)=>{b.className=i==j?'on':'';$('s'+j).className=i==j?'show':''})}tab(0);
 const get=u=>fetch(u,{signal:AbortSignal.timeout(9000)}).then(r=>{if(!r.ok)throw 0;return r.json()});
 const n=(v,d=0)=>(+v).toLocaleString('en-US',{maximumFractionDigits:d});
 const pc=(el,p)=>{$(el).className=p>=0?'up':'dn';$(el).textContent=(p>=0?'▲ ':'▼ ')+Math.abs(p).toFixed(2)+'%'};
 const CB='https://api.exchange.coinbase.com/products/BTC-USD/';
 async function price(){let ok=0;
-try{const[u]=await get('https://api.upbit.com/v1/ticker?markets=KRW-BTC');$('krw').textContent='₩'+n(u.trade_price);pc('krwc',u.signed_change_rate*100);$('krwc').textContent+=' (전일 09:00 대비)';ok++}catch{$('krw').textContent='연결 실패';$('krwc').textContent=''}
+try{const[u]=await get('https://api.upbit.com/v1/ticker?markets=KRW-BTC');px=u.trade_price;pf();$('krw').textContent='₩'+n(u.trade_price);pc('krwc',u.signed_change_rate*100);$('krwc').textContent+=' (전일 09:00 대비)';ok++}catch{$('krw').textContent='연결 실패';$('krwc').textContent=''}
 try{const s=await get(CB+'stats'),p=(s.last/s.open-1)*100,r=(s.high-s.low)/s.open*100;$('usd').textContent='$'+n(s.last);pc('usdc',p);$('usdc').textContent+=' (24시간)';$('hi').textContent='$'+n(s.high);$('lo').textContent='$'+n(s.low);$('vol').textContent=n(s.volume)+' BTC';
 $('sum').textContent=`최근 24시간 비트코인은 ${Math.abs(p).toFixed(2)}% ${p>=0?'올랐':'내렸'}어요. 고가와 저가의 차이는 ${r.toFixed(1)}%로 변동폭은 ${r<2?'작은':r<5?'보통인':'큰'} 편이에요. 다음 일정은 '${next[1]}'(${kd(next[0])})입니다.`;ok++}catch{['usd','hi','lo','vol','sum'].forEach(i=>$(i).textContent='연결 실패');$('usdc').textContent=''}
 $('upd').textContent=(ok==2?'업데이트 ':'일부 연결 실패 · 시도 ')+new Date().toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul'})}
-let cur=1;const R=[['1시간',60,60],['24시간',900,96],['7일',3600,168],['30일',21600,120]];
-R.forEach((r,i)=>{const b=document.createElement('button');b.textContent=r[0];b.onclick=()=>chart(i);$('rng').append(b)});
-async function chart(i){cur=i;[...$('rng').children].forEach((b,j)=>b.className=i==j?'on':'');$('ch').innerHTML='';
-try{const d=(await get(CB+'candles?granularity='+R[i][1])).slice(0,R[i][2]).reverse().map(c=>c[4]);if(i!=cur)return;const a=Math.min(...d),z=Math.max(...d);
-$('ch').innerHTML=`<polyline fill="none" stroke="#67dbe6" stroke-width="1.6" vector-effect="non-scaling-stroke" points="${d.map((v,k)=>k/(d.length-1)*300+','+(96-(v-a)/(z-a||1)*92)).join(' ')}"/>`;$('chn').textContent=`$${n(a)} ~ $${n(z)} (종가 기준, Coinbase)`}catch{$('chn').textContent='차트 연결 실패'}}
+const R=[['1분',60],['15분',900],['1시간',3600],['6시간',21600],['1일',86400]],TL=['이동','추세선','수평선','펜'];
+let cur=2,D=[],tool=0,draft=null,V={};
+const cv=$('cv'),X=cv.getContext('2d'),DR=(()=>{try{return JSON.parse(localStorage.draw)||{}}catch{return{}}})(),list=()=>DR[R[cur][1]]||(DR[R[cur][1]]=[]),keep=()=>{try{localStorage.draw=JSON.stringify(DR)}catch{}};
+function btn(box,t,f){const b=document.createElement('button');b.textContent=t;b.onclick=f;$(box).append(b);return b}
+R.forEach((r,i)=>btn('rng',r[0],()=>chart(i)));
+TL.forEach((t,i)=>btn('tools',t,()=>pick(i)));
+btn('tools','↩︎ 취소',()=>{list().pop();keep();draw()});btn('tools','전체 삭제',()=>{DR[R[cur][1]]=[];keep();draw()});
+function pick(i){tool=i;cv.style.touchAction=i?'none':'auto';[...$('tools').children].forEach((b,j)=>b.className=i==j?'on':'')}pick(0);
+async function chart(i){cur=i;D=[];draw();[...$('rng').children].forEach((b,j)=>b.className=i==j?'on':'');$('chn').textContent='불러오는 중…';
+try{const d=(await get(CB+'candles?granularity='+R[i][1])).slice(0,60).reverse().map(c=>({t:c[0],l:c[1],h:c[2],o:c[3],c:c[4]}));if(i!=cur)return;D=d;$('chn').textContent='BTC/USD 캔들 · Coinbase · 초록 상승 / 빨강 하락';draw()}catch{if(i==cur)$('chn').textContent='차트 연결 실패'}}
+function draw(){const r=cv.getBoundingClientRect(),q=devicePixelRatio||1;if(!r.width)return;cv.width=r.width*q;cv.height=r.height*q;X.setTransform(q,0,0,q,0,0);if(!D.length)return;
+const W=r.width-52,H=r.height,g=R[cur][1];let lo=Math.min(...D.map(d=>d.l)),hi=Math.max(...D.map(d=>d.h)),pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;
+const bw=W/D.length,t0=D[0].t,x=t=>((t-t0)/g+.5)*bw,y=p=>(hi-p)/(hi-lo)*H;V={W,H,g,bw,t0,lo,hi};
+X.font='10px sans-serif';X.lineWidth=1;for(let k=1;k<5;k++){const p=lo+(hi-lo)*k/5;X.strokeStyle='#ffffff10';X.beginPath();X.moveTo(0,y(p));X.lineTo(W,y(p));X.stroke();X.fillStyle='#8b8d96';X.fillText(n(p),W+4,y(p)+3)}
+D.forEach(d=>{const col=d.c>=d.o?'#3fd39a':'#ff6f70',m=x(d.t);X.strokeStyle=X.fillStyle=col;X.beginPath();X.moveTo(m,y(d.h));X.lineTo(m,y(d.l));X.stroke();X.fillRect(m-bw*.35,y(Math.max(d.o,d.c)),bw*.7,Math.max(1,Math.abs(y(d.o)-y(d.c))))});
+const z=D[D.length-1].c;X.setLineDash([3,3]);X.strokeStyle='#e8c37a';X.beginPath();X.moveTo(0,y(z));X.lineTo(W,y(z));X.stroke();X.setLineDash([]);X.fillStyle='#e8c37a';X.fillRect(W,y(z)-8,52,16);X.fillStyle='#000';X.fillText(n(z),W+4,y(z)+3);
+X.save();X.beginPath();X.rect(0,0,W,H);X.clip();X.strokeStyle='#67dbe6';X.lineWidth=2;[...list(),draft].forEach(s=>{if(!s)return;X.beginPath();if(s.k==2){X.moveTo(0,y(s.p[0][1]));X.lineTo(W,y(s.p[0][1]))}else s.p.forEach((p,i)=>X[i?'lineTo':'moveTo'](x(p[0]),y(p[1])));X.stroke()});X.restore()}
+const pt=e=>{const r=cv.getBoundingClientRect();return[V.t0+((e.clientX-r.left)/V.bw-.5)*V.g,V.hi-(e.clientY-r.top)/V.H*(V.hi-V.lo)]};
+cv.onpointerdown=e=>{if(!tool||!D.length)return;cv.setPointerCapture(e.pointerId);draft={k:tool,p:[pt(e)]};draw()};
+cv.onpointermove=e=>{if(!draft)return;const p=pt(e);if(draft.k==1)draft.p[1]=p;else if(draft.k==2)draft.p=[p];else draft.p.push(p);draw()};
+cv.onpointerup=cv.onpointercancel=()=>{if(!draft)return;list().push(draft);draft=null;keep();draw()};
+addEventListener('resize',draw);
+let px=0,al=ls('alert'),P=ls('paper')||{cash:1e7,btc:0};
+function pf(){const v=P.cash+P.btc*px;$('pf').innerHTML=`현금 ₩${n(P.cash)}<br>보유 ${P.btc.toFixed(6)} BTC<br>총자산 <b>₩${px?n(v):'—'}</b> <span class="${v>=1e7?'up':'dn'}">${px?((v/1e7-1)*100).toFixed(2)+'%':''}</span>`}
+function trade(s){if(!s){P={cash:1e7,btc:0}}else{const a=+$('amt').value;if(!px||!(a>0))return $('tm').textContent='금액을 입력해 주세요.';
+if(s>0){if(a>P.cash)return $('tm').textContent='현금이 부족해요.';P.cash-=a;P.btc+=a/px}else{const q=Math.min(P.btc,a/px);if(!q)return $('tm').textContent='보유 수량이 없어요.';P.btc-=q;P.cash+=q*px}}ls('paper',P);$('tm').textContent='반영했어요 ✓';pf()}
+function showAl(){$('am').textContent=al?'₩'+n(al.p)+(al.up?' 이상':' 이하')+'이 되면 알려줄게요.':''}
+function setAl(){const p=+$('al').value;if(!px||!(p>0))return;al={p,up:p>px};ls('alert',al);showAl()}
+function live(p,rate){px=p;const e=$('krw');e.textContent='₩'+n(p);e.classList.remove('f');void e.offsetWidth;e.classList.add('f');pc('krwc',rate*100);pf();
+if(al&&(al.up?p>=al.p:p<=al.p)){$('am').innerHTML='<b>🔔 목표 가격 ₩'+n(al.p)+' 도달!</b>';al=null;ls('alert',null)}}
+function sock(url,sub,on){const w=new WebSocket(url);w.onopen=()=>w.send(JSON.stringify(sub));w.onmessage=async e=>{try{on(JSON.parse(typeof e.data=='string'?e.data:await e.data.text()))}catch{}};w.onclose=()=>{$('upd').textContent='실시간 연결 끊김 · 다시 연결 중';setTimeout(()=>sock(url,sub,on),3000)}}
+let last=0;
+sock('wss://api.upbit.com/websocket/v1',[{ticket:'btcdaily'},{type:'ticker',codes:['KRW-BTC']}],m=>{if(m.trade_price)live(m.trade_price,m.signed_change_rate)});
+sock('wss://ws-feed.exchange.coinbase.com',{type:'subscribe',product_ids:['BTC-USD'],channels:['ticker']},m=>{if(m.type!='ticker'||Date.now()-last<500)return;last=Date.now();const p=+m.price;
+$('usd').textContent='$'+n(p,2);pc('usdc',(p/m.open_24h-1)*100);$('hi').textContent='$'+n(m.high_24h);$('lo').textContent='$'+n(m.low_24h);$('upd').textContent='● 실시간 '+new Date().toLocaleTimeString('ko-KR');
+if(D.length){const g=R[cur][1],t=Math.floor(Date.now()/1000/g)*g,z=D[D.length-1];if(t>z.t){D.push({t,o:p,h:p,l:p,c:p});D.shift()}else{z.c=p;z.h=Math.max(z.h,p);z.l=Math.min(z.l,p)}draw()}});
+pf();showAl();
 const BEA='https://www.bea.gov/news/schedule',BLS='https://www.bls.gov/schedule/2027/01_sched.htm',FED='https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm';
 // 미국 동부 표준시(EST, UTC-5)로 적고, KST 변환은 자동
 const E=[['2026-12-23T08:30','11월 PCE 물가 · 3분기 GDP(확정치)',3,BEA,'확정','물가가 예상보다 높으면 금리 부담 우려'],
@@ -85,7 +125,6 @@ const up=E.filter(e=>e[0]>Date.now()-36e5),next=up[0]||[new Date(),'새 일정 �
 $('cal').innerHTML=up.map(([t,name,imp,src,c,why])=>{const h=Math.round((t-Date.now())/36e5);return`<div class="card ${imp==3?'hi':''}"><small>${h<0?'발표됨':h<24?h+'시간 남음':'D-'+Math.ceil(h/24)} · 중요도 ${imp==3?'높음':'보통'} · ${c}</small><div><b style="font-size:17px">${kd(t)}</b></div><div>${name}</div><small>${why}</small><br><a href="${src}" target="_blank">공식 출처 ↗</a></div>`}).join('')||'<div class="card">남은 일정이 없어요. 업데이트가 필요해요.</div>';
 $('mac').innerHTML=[['기준금리',FED,'금리가 오르면 위험자산엔 부담'],['CPI · 고용','https://www.bls.gov','물가·고용이 금리 방향을 좌우'],['PCE · GDP','https://www.bea.gov','연준의 핵심 물가와 경기'],['미국채 2년·10년','https://fred.stlouisfed.org/series/DGS10','수익률 상승은 투자 매력 경쟁'],['달러인덱스','https://www.tradingview.com/symbols/TVC-DXY/','강달러는 대체로 부담']].map(m=>`<div class="card"><a href="${m[1]}" target="_blank">${m[0]} ↗</a><br><small>${m[2]}</small></div>`).join('');
 const T=[['유동성: 원하는 때 원하는 가격에 사고팔 수 있는 정도','거래가 줄면 가격은 왜 더 흔들릴까?'],['변동성: 가격이 출렁이는 크기','감당할 수 있는 하루 손실은 어느 정도일까?'],['금리: 돈을 빌리는 값','금리가 오르면 투자자는 왜 현금·채권을 볼까?'],['ETF: 주식처럼 거래하는 펀드','ETF 자금 유출은 가격에 어떻게 전달될까?'],['PCE: 연준이 중시하는 소비 물가','CPI와 왜 다를까?'],['청산: 증거금 부족으로 포지션이 강제 종료','청산이 몰리면 왜 급락이 커질까?'],['시가총액: 가격 × 유통량','가격이 싸면 정말 싼 자산일까?']],t=T[Math.floor(Date.parse(day)/864e5)%7];$('term').textContent=t[0];$('q').textContent=t[1];
-const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage[k]||'null');localStorage[k]=JSON.stringify(v);return true}catch{return null}};
 const C=['저레버리지·격리 마진 유지','손절가를 먼저 정함','급등·급락 추격 금지','복수 매매 충동 없음'],ck=ls('ck'+day)||[];
 C.forEach((c,i)=>{const l=document.createElement('label');l.innerHTML='<input type="checkbox"> '+c;const x=l.firstChild;x.checked=!!ck[i];x.onchange=()=>{ck[i]=x.checked;ls('ck'+day,ck)};$('chk').append(l)});
 const F=['시장 상황','확인한 뉴스','나의 분석','긍정 근거','부정 근거','더 조사할 것'];
@@ -94,7 +133,7 @@ let J=ls('journal')||{};(J[day]||[]).forEach((v,i)=>$('f'+i).value=v);
 function save(){J[day]=F.map((_,i)=>$('f'+i).value);$('st').textContent=ls('journal',J)?'저장했어요 ✓':'저장 실패';hist()}
 function exp(){navigator.clipboard.writeText(JSON.stringify(J,null,1)).then(()=>$('st').textContent='복사했어요. 메모 앱에 붙여넣으세요.',()=>$('st').textContent='복사 실패')}
 function hist(){$('hist').textContent='';Object.keys(J).sort().reverse().forEach(d=>{const e=document.createElement('details');e.className='card';e.innerHTML='<summary>'+d+'</summary>';J[d].forEach((v,i)=>{if(v){const p=document.createElement('p');p.textContent=F[i]+': '+v;e.append(p)}});$('hist').append(e)})}hist();
-price();chart(1);setInterval(()=>{if(!document.hidden)price()},30000);
+price();chart(2);intro.querySelector('button').addEventListener('click',()=>setTimeout(draw,50));setInterval(()=>{if(!document.hidden)price()},30000);
 get('https://api.alternative.me/fng/').then(j=>$('fg').textContent=j.data[0].value+' · '+j.data[0].value_classification).catch(()=>$('fg').textContent='연결 실패');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
