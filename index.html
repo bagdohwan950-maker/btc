@@ -212,4 +212,73 @@ get('https://mempool.space/api/v1/fees/recommended').then(f=>$('fee').textConten
 get('https://mempool.space/api/blocks/tip/height').then(h=>{const next=(Math.floor(h/210000)+1)*210000;$('half').textContent='약 '+n((next-h)/144)+'일';$('halfb').textContent=n(next-h)+'블록 남음'}).catch(()=>$('half').textContent='실패');
 tab(0);cal();setInterval(cal,60000);showAl();chart(2);diagnose();setInterval(diagnose,300000);addEventListener('resize',draw);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
-</script></body></html>
+</script></body></html><!-- ⚡ 실시간 공식 속보 & 주요 일정 연동 섹션 -->
+<section id="live-intel" style="background:#111113; border:1px solid #27272A; border-radius:16px; padding:18px; margin:16px 0; font-family:-apple-system, BlinkMacSystemFont, sans-serif; color:#F4F4F5;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+    <h2 style="font-size:15px; font-weight:700; margin:0; color:#F59E0B;">⚡ 실시간 공식 속보 & 지표 캘린더</h2>
+    <span style="font-size:11px; background:#27272A; color:#A1A1AA; padding:3px 8px; border-radius:99px;">KST 기준</span>
+  </div>
+
+  <!-- 실시간 최속 터미널 바로가기 버튼 -->
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px;">
+    <a href="https://www.financialjuice.com/" target="_blank" style="background:#18181B; border:1px solid #3F3F46; border-radius:10px; padding:10px; text-decoration:none; color:#FFFFFF; font-size:12px; font-weight:600; text-align:center;">
+      🚨 FinancialJuice<br><span style="font-size:10px; color:#A1A1AA; font-weight:400;">실시간 1티어 속보</span>
+    </a>
+    <a href="https://kr.investing.com/economic-calendar/" target="_blank" style="background:#18181B; border:1px solid #3F3F46; border-radius:10px; padding:10px; text-decoration:none; color:#FFFFFF; font-size:12px; font-weight:600; text-align:center;">
+      📊 인베스팅 캘린더<br><span style="font-size:10px; color:#A1A1AA; font-weight:400;">예상치 vs 실제치</span>
+    </a>
+    <a href="https://www.bea.gov/" target="_blank" style="background:#18181B; border:1px solid #3F3F46; border-radius:10px; padding:10px; text-decoration:none; color:#FFFFFF; font-size:12px; font-weight:600; text-align:center;">
+      🏛️ 미 경제분석국(BEA)<br><span style="font-size:10px; color:#A1A1AA; font-weight:400;">PCE·GDP 공식 원문</span>
+    </a>
+    <a href="https://www.bls.gov/" target="_blank" style="background:#18181B; border:1px solid #3F3F46; border-radius:10px; padding:10px; text-decoration:none; color:#FFFFFF; font-size:12px; font-weight:600; text-align:center;">
+      📈 미 노동통계국(BLS)<br><span style="font-size:10px; color:#A1A1AA; font-weight:400;">CPI·고용 공식 원문</span>
+    </a>
+  </div>
+
+  <!-- 일정별 자동 D-Day 및 링크 매칭 리스트 -->
+  <div id="event-links-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+</section>
+
+<script>
+  // 주요 일정 데이터 (필요할 때마다 여기만 추가/수정하면 자동 D-Day 계산)
+  const macroEvents = [
+    { date: '2026-12-23T22:30:00+09:00', title: '미국 11월 PCE & 3분기 GDP', impact: '높음', url: 'https://www.bea.gov/' },
+    { date: '2026-12-25T09:00:00+09:00', title: '크리스마스 대규모 옵션 만기', impact: '보통', url: 'https://www.deribit.com/' },
+    { date: '2026-12-31T04:00:00+09:00', title: '12월 FOMC 의사록 공개', impact: '보통', url: 'https://www.federalreserve.gov/' },
+    { date: '2027-01-13T22:30:00+09:00', title: '미국 12월 CPI 발표', impact: '높음', url: 'https://www.bls.gov/' },
+    { date: '2027-01-28T04:00:00+09:00', title: 'FOMC 정례회의 금리 결정', impact: '높음', url: 'https://www.federalreserve.gov/' }
+  ];
+
+  const listEl = document.getElementById('event-links-list');
+  const now = new Date();
+
+  macroEvents.forEach(ev => {
+    const evDate = new Date(ev.date);
+    const diffHours = (evDate - now) / (1000 * 60 * 60);
+    let badge = '';
+    if (diffHours < -2) {
+      badge = '<span style="color:#71717A; font-size:11px;">종료</span>';
+    } else if (diffHours <= 24) {
+      badge = '<span style="background:#DC2626; color:#FFF; font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px;">D-DAY 실시간</span>';
+    } else {
+      const days = Math.ceil(diffHours / 24);
+      badge = `<span style="color:#F59E0B; font-size:11px; font-weight:600;">D-${days}</span>`;
+    }
+
+    const row = document.createElement('a');
+    row.href = ev.url;
+    row.target = '_blank';
+    row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:#0A0A0A; border:1px solid #27272A; border-radius:10px; padding:10px 12px; text-decoration:none; color:#E4E4E7; font-size:12px;';
+    row.innerHTML = `
+      <div>
+        <div style="font-weight:600; margin-bottom:2px;">${ev.title}</div>
+        <div style="font-size:10px; color:#71717A;">${ev.date.slice(0,10)} ${ev.date.slice(11,16)} KST · 영향 ${ev.impact}</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        ${badge}
+        <span style="color:#71717A;">↗</span>
+      </div>
+    `;
+    listEl.appendChild(row);
+  });
+</script>
