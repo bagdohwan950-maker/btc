@@ -53,6 +53,7 @@ body{font-family:"IBM Plex Sans KR",-apple-system,sans-serif}
 <div class="card"><div class="row"><h2>🔎 급등락 원인 분석 (최근 24시간)</h2><button onclick="why()">다시 분석</button></div><div class="big" id="yv">분석 중…</div><div id="yl"></div><div id="yn"></div><div class="row"><small>🐋 앱을 켠 뒤 큰 체결(50만 달러↑)</small></div><div id="wh"><small>지켜보는 중…</small></div><small>바이낸스 시세로 추정해요. 누가 샀는지, 세력의 조작인지는 확인할 수 없어요.</small></div>
 <div class="card"><h2>👥 대중 심리 쏠림 (바이낸스 선물)</h2><div class="big" id="cr">확인 중…</div><div id="crl"></div><small>쏠렸다고 반드시 반대로 가지는 않아요. 진입 신호가 아니에요.</small></div>
 <div class="card"><h2>🌙 언제 크게 움직이나 (한국시간)</h2><div id="ses">분석 중…</div></div>
+<div id="live"></div>
 <div class="card wx"><div id="wi">⏳</div><div><h2>오늘의 시장 날씨</h2><div class="big" id="wt">관측 중…</div><small id="ws"></small></div></div>
 <div class="card"><h2>오늘 하루 요약</h2><div id="sum">데이터를 모으는 중…</div><div class="row"><small id="sh"></small><button onclick="share()">요약 공유</button></div></div>
 <div class="card"><h2>🔥 위험한 시간대 지도 (한국시간)</h2><div id="hm"></div><div id="hmt">분석 중…</div><small>최근 약 12일의 1시간 봉 평균 변동폭이에요. 진할수록 많이 출렁였어요.</small></div>
@@ -163,6 +164,10 @@ $('crl').innerHTML=`<div class="row"><small>전체 계정 롱 : 숏</small><span
 async function session(){try{const k=await get(BN+'klines?symbol=BTCUSDT&interval=1h&limit=1000'),S=[['☀️ 낮 09~17시',9,17],['🌆 저녁 17~23시',17,23],['🌙 밤·새벽 23~09시',23,9]].map(([n,a,b])=>{const r=k.filter(x=>{const h=hourKST(x[0]/1000);return a<b?h>=a&&h<b:h>=a||h<b}).map(x=>(x[4]/x[1]-1)*100);return{n,avg:r.reduce((s,v)=>s+Math.abs(v),0)/r.length,u:r.filter(v=>v>=1).length,d:r.filter(v=>v<=-1).length}}),mx=S.reduce((a,x)=>x.avg>a.avg?x:a);
 $('ses').innerHTML=S.map(x=>`<div class="row"><span class="${x==mx?'hg':''}">${x.n}</span><span><small>시간당 ${x.avg.toFixed(2)}%</small> <span class="up">▲${x.u}</span> <span class="dn">▼${x.d}</span></span></div>`).join('')+'<small>최근 약 41일 · ▲▼는 1시간에 1% 이상 움직인 횟수</small>'}catch{$('ses').textContent='연결 실패'}}
 crowd();session();setInterval(crowd,900000);
+const LK={PCE:['BEA 공식 발표','https://www.bea.gov/news/current-releases'],의사록:['연준 공식 발표','https://www.federalreserve.gov/newsevents/pressreleases.htm'],결정:['연준 생중계 (YouTube)','https://www.youtube.com/@federalreserve/streams'],고용:['BLS 공식 발표','https://www.bls.gov/news.release/empsit.nr0.htm'],CPI:['BLS 공식 발표','https://www.bls.gov/news.release/cpi.nr0.htm']};
+function liveCard(){const L=E.filter(e=>e[0]-Date.now()<1296e5&&Date.now()-e[0]<216e5);$('live').innerHTML=L.map(e=>{const k=Object.keys(LK).find(k=>e[1].includes(k)),a=(t,u)=>`<a class="row" target="_blank" href="${u}"><span>${t}</span><span>↗</span></a>`,pce=e[0].toISOString().startsWith('2026-12-23');
+return`<div class="card r"><h2 style="color:var(--dn)">🚨 속보 센터 · ${left(e[0])}</h2><div class="big">${e[1]}</div><small>${kd(e[0])}</small>${a('① '+LK[k][0],LK[k][1])}${a('② 예상치·실제치 (Investing)','https://kr.investing.com/economic-calendar/')}${a('③ 실시간 속보 (FinancialJuice)','https://www.financialjuice.com/home')}${pce?'<div>볼 숫자: <span class="hg">근원 PCE 전월비 예상 0.2%</span> · 전년비 3.3% 안팎<br><span class="dn">예상보다 높으면 부담</span> · <span class="up">낮으면 완화 기대</span><br>GDP 확정치 예상 4.3%</div>':''}<small>첫 1분 급등락은 되돌릴 수 있어요. 15분 봉 마감과 거래량을 확인하세요.</small></div>`}).join('')}
+
 let M=null,FG=null,chg=0;
 function debate(){if(!M||!usd)return;summary();const up=[],dn=[],mid=[];
 [5,20,50,100].forEach(p=>(usd>M['m'+p]?up:dn).push(p+'일선 '+(usd>M['m'+p]?'위':'아래')));
@@ -210,128 +215,6 @@ get('https://open.er-api.com/v6/latest/USD').then(j=>{fx=j.rates.KRW;$('fx').tex
 get('https://api.alternative.me/fng/').then(j=>{FG=+j.data[0].value;debate();$('fg').textContent=j.data[0].value;$('fgt').textContent=j.data[0].value_classification}).catch(()=>$('fg').textContent='실패');
 get('https://mempool.space/api/v1/fees/recommended').then(f=>$('fee').textContent=f.fastestFee).catch(()=>$('fee').textContent='실패');
 get('https://mempool.space/api/blocks/tip/height').then(h=>{const next=(Math.floor(h/210000)+1)*210000;$('half').textContent='약 '+n((next-h)/144)+'일';$('halfb').textContent=n(next-h)+'블록 남음'}).catch(()=>$('half').textContent='실패');
-tab(0);cal();setInterval(cal,60000);showAl();chart(2);diagnose();setInterval(diagnose,300000);addEventListener('resize',draw);
+tab(0);cal();liveCard();setInterval(liveCard,60000);setInterval(cal,60000);showAl();chart(2);diagnose();setInterval(diagnose,300000);addEventListener('resize',draw);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
-</script></body></html><!-- ⚡ BTC Daily: D-1 / D-DAY 일정 중심 인텔리전스 허브 -->
-<section id="intel-hub" style="background:#111113; border:1px solid #27272A; border-radius:16px; padding:16px; margin:16px 0; font-family:-apple-system,BlinkMacSystemFont,sans-serif; color:#F4F4F5;">
-  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
-    <div>
-      <div style="font-size:11px; color:#A1A1AA; letter-spacing:0.04em;">MACRO & CHART HUB</div>
-      <h2 id="hub-headline" style="font-size:15px; font-weight:700; margin:2px 0 0; color:#F59E0B;">오늘의 포커스 일정 로딩 중...</h2>
-    </div>
-    <span id="hub-badge" style="font-size:11px; font-weight:700; padding:4px 8px; border-radius:999px; background:#27272A; color:#E4E4E7; white-space:nowrap;">KST</span>
-  </div>
-
-  <div id="focus-card" style="background:#0A0A0A; border:1px solid #3F3F46; border-radius:12px; padding:12px; margin-bottom:12px;"></div>
-
-  <div style="font-size:11px; color:#A1A1AA; margin-bottom:6px; font-weight:600;">차트 교차검증 (BTC · DXY · US10Y)</div>
-  <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:12px;">
-    <a href="https://kr.tradingview.com/chart/?symbol=BINANCE:BTCUSDT" target="_blank" rel="noopener" style="background:#18181B; border:1px solid #27272A; border-radius:10px; padding:9px 6px; text-decoration:none; color:#FFF; font-size:11px; font-weight:600; text-align:center;">BTC 차트 ↗</a>
-    <a href="https://kr.tradingview.com/chart/?symbol=TVC:DXY" target="_blank" rel="noopener" style="background:#18181B; border:1px solid #27272A; border-radius:10px; padding:9px 6px; text-decoration:none; color:#FFF; font-size:11px; font-weight:600; text-align:center;">DXY 달러 ↗</a>
-    <a href="https://kr.tradingview.com/chart/?symbol=TVC:US10Y" target="_blank" rel="noopener" style="background:#18181B; border:1px solid #27272A; border-radius:10px; padding:9px 6px; text-decoration:none; color:#FFF; font-size:11px; font-weight:600; text-align:center;">US10Y 금리 ↗</a>
-  </div>
-
-  <div style="font-size:11px; color:#A1A1AA; margin-bottom:6px; font-weight:600;">실시간 속보 & 공식 1차 출처</div>
-  <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin-bottom:14px;">
-    <a href="https://www.financialjuice.com/" target="_blank" rel="noopener" style="background:#18181B; border:1px solid #27272A; border-radius:10px; padding:9px 10px; text-decoration:none; color:#FFF; font-size:12px; font-weight:600;">🚨 FinancialJuice</a>
-    <a href="https://kr.investing.com/economic-calendar/" target="_blank" rel="noopener" style="background:#18181B; border:1px solid #27272A; border-radius:10px; padding:9px 10px; text-decoration:none; color:#FFF; font-size:12px; font-weight:600;">📊 인베스팅 캘린더</a>
-    <a href="https://www.bea.gov/" target="_blank" rel="noopener" style="background:#18181B; border:1px solid #27272A; border-radius:10px; padding:9px 10px; text-decoration:none; color:#FFF; font-size:12px; font-weight:600;">🏛️ BEA (PCE·GDP)</a>
-    <a href="https://www.bls.gov/" target="_blank" rel="noopener" style="background:#18181B; border:1px solid #27272A; border-radius:10px; padding:9px 10px; text-decoration:none; color:#FFF; font-size:12px; font-weight:600;">📈 BLS (CPI·고용)</a>
-  </div>
-
-  <div style="font-size:11px; color:#A1A1AA; margin-bottom:6px; font-weight:600;">예정 일정 & 매칭 링크</div>
-  <div id="hub-schedule" style="display:flex; flex-direction:column; gap:6px;"></div>
-  <div id="hub-meta" style="margin-top:8px; font-size:10px; color:#71717A;"></div>
-</section>
-
-<script>
-(async () => {
-  const FALLBACK = {
-    updatedAt: 'local-fallback',
-    btcUsd: null,
-    schedule: [
-      { at: '2026-12-23T22:30:00+09:00', title: '미국 11월 PCE 물가 & Q3 GDP', impact: '높음', officialUrl: 'https://www.bea.gov/', officialLabel: 'BEA 공식 발표', watch: '예상치 대비 서프라이즈 및 발표 후 첫 30분 휩소 확인' },
-      { at: '2026-12-25T17:00:00+09:00', title: '크리스마스 대규모 옵션 만기 & 저유동성', impact: '보통', officialUrl: 'https://www.deribit.com/', officialLabel: 'Deribit 만기 보드', watch: '미 증시 휴장 구간 호가 공백 — 꼬리 변동성 주의' },
-      { at: '2026-12-31T04:00:00+09:00', title: '12월 FOMC 의사록 공개', impact: '보통', officialUrl: 'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm', officialLabel: 'Fed 공식 캘린더', watch: '2027년 추가 긴축·금리 경로 문구 변화 확인' },
-      { at: '2027-01-13T22:30:00+09:00', title: '미국 12월 CPI 발표', impact: '높음', officialUrl: 'https://www.bls.gov/', officialLabel: 'BLS 공식 발표', watch: '근원 CPI 추세와 실질금리 재가격' },
-      { at: '2027-01-28T04:00:00+09:00', title: 'FOMC 정례회의 금리 결정', impact: '높음', officialUrl: 'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm', officialLabel: 'Fed 성명서·기자회견', watch: '금리 결정 및 기자회견 직후 달러·나스닥 동조화' }
-    ]
-  };
-
-  let payload = FALLBACK;
-  try {
-    const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
-    if (res.ok) payload = await res.json();
-  } catch (_) {}
-
-  const now = new Date();
-  const list = (payload.schedule || []).map(item => ({
-    ...item,
-    dateObj: new Date(item.at),
-    diffHours: (new Date(item.at) - now) / 36e5
-  }));
-
-  const focus =
-    list.find(x => x.diffHours >= -3 && x.diffHours <= 36) ||
-    list.find(x => x.diffHours > -3) ||
-    list[list.length - 1];
-
-  const fmtKst = d => d.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
-
-  const headlineEl = document.getElementById('hub-headline');
-  const badgeEl = document.getElementById('hub-badge');
-  const focusCardEl = document.getElementById('focus-card');
-  const listEl = document.getElementById('hub-schedule');
-  const metaEl = document.getElementById('hub-meta');
-
-  if (focus) {
-    let statusText = '예정', badgeBg = '#27272A', badgeColor = '#F59E0B';
-    if (focus.diffHours < -0.5) { statusText = '발표 직후/종료'; badgeBg = '#3F3F46'; badgeColor = '#E4E4E7'; }
-    else if (focus.diffHours <= 24) { statusText = 'D-DAY 집중'; badgeBg = '#DC2626'; badgeColor = '#FFF'; }
-    else if (focus.diffHours <= 48) { statusText = 'D-1 사전점검'; badgeBg = '#D97706'; badgeColor = '#111113'; }
-
-    headlineEl.textContent = focus.title;
-    badgeEl.textContent = statusText;
-    badgeEl.style.background = badgeBg;
-    badgeEl.style.color = badgeColor;
-
-    focusCardEl.innerHTML = `
-      <div style="display:flex; justify-content:space-between; font-size:11px; color:#A1A1AA; margin-bottom:6px;">
-        <span>KST ${fmtKst(focus.dateObj)}</span>
-        <span>영향도: <strong style="color:#F4F4F5;">${focus.impact}</strong></span>
-      </div>
-      <div style="font-size:12px; line-height:1.5; color:#E4E4E7; margin-bottom:10px;">${focus.watch}</div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <a href="${focus.officialUrl}" target="_blank" rel="noopener" style="flex:1; min-width:140px; text-align:center; background:#F59E0B; color:#0A0A0A; font-weight:700; font-size:12px; padding:8px 10px; border-radius:8px; text-decoration:none;">${focus.officialLabel} 열기 ↗</a>
-        <a href="https://www.financialjuice.com/" target="_blank" rel="noopener" style="background:#27272A; color:#FFF; font-weight:600; font-size:12px; padding:8px 10px; border-radius:8px; text-decoration:none;">속보 피드 ↗</a>
-      </div>
-    `;
-  }
-
-  list.forEach(ev => {
-    let tag = `D-${Math.max(1, Math.ceil(ev.diffHours / 24))}`, tagColor = '#F59E0B';
-    if (ev.diffHours < -2) { tag = '완료'; tagColor = '#71717A'; }
-    else if (ev.diffHours <= 24) { tag = 'D-DAY'; tagColor = '#F87171'; }
-    else if (ev.diffHours <= 48) { tag = 'D-1'; tagColor = '#FBBF24'; }
-
-    const a = document.createElement('a');
-    a.href = ev.officialUrl;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:#0A0A0A; border:1px solid #27272A; border-radius:10px; padding:9px 11px; text-decoration:none; color:#E4E4E7; font-size:12px;';
-    a.innerHTML = `
-      <div>
-        <div style="font-weight:600;">${ev.title}</div>
-        <div style="font-size:10px; color:#71717A;">${fmtKst(ev.dateObj)} KST · ${ev.officialLabel}</div>
-      </div>
-      <div style="display:flex; align-items:center; gap:6px; font-weight:700; font-size:11px; color:${tagColor};">
-        <span>${tag}</span><span style="color:#71717A;">↗</span>
-      </div>
-    `;
-    listEl.appendChild(a);
-  });
-
-  const priceTxt = payload.btcUsd ? ` · BTC $${Number(payload.btcUsd).toLocaleString()}` : '';
-  metaEl.textContent = `데이터 소스: ${payload.updatedAt}${priceTxt}`;
-})();
-</script>
+</script></body></html>
